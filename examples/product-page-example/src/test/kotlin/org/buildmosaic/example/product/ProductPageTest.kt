@@ -1,11 +1,8 @@
 package org.buildmosaic.example.product
 
-import io.ktor.client.call.body
-import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
-import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -21,7 +18,6 @@ class ProductPageTest {
   fun `page returns product details and customer-specific prices`() =
     testApplication {
       application { productPageModule() }
-      val client = createClient { install(ContentNegotiation) { json() } }
       val response = client.get("/products/headphones-123?customer=member")
       assertEquals(HttpStatusCode.OK, response.status)
       val payload = response.bodyAsText()
@@ -35,7 +31,7 @@ class ProductPageTest {
       assertEquals(328, page.reviews.count)
       assertEquals(listOf("case-456", "stand-789"), page.recommendations.map { it.id })
       assertEquals(listOf("24.99", "19.99"), page.recommendations.map { it.price.amount })
-      val guest = client.get("/products/headphones-123?customer=guest").body<ProductPage>()
+      val guest = Json.decodeFromString<ProductPage>(client.get("/products/headphones-123?customer=guest").bodyAsText())
       assertEquals("199.99", guest.price.amount)
       assertFalse(guest.price.memberDiscountApplied)
     }
@@ -69,8 +65,7 @@ class ProductPageTest {
           ),
         )
       }
-      val client = createClient { install(ContentNegotiation) { json() } }
-      val page = client.get("/products/headphones-123").body<ProductPage>()
+      val page = Json.decodeFromString<ProductPage>(client.get("/products/headphones-123").bodyAsText())
       assertEquals(listOf("headphones-123", "case-456", "stand-789", "case-456"), page.recommendations.map { it.id })
       for (batches in listOf(catalogBatches, priceBatches)) {
         assertEquals(listOf("case-456", "headphones-123", "stand-789"), batches.flatMap { it }.sorted())
@@ -104,15 +99,17 @@ class ProductPageTest {
   fun `fixture responses vary with viewed product and customer location`() =
     testApplication {
       application { productPageModule() }
-      val client = createClient { install(ContentNegotiation) { json() } }
-      val phoenixCase = client.get("/products/case-456?customer=member").body<ProductPage>()
-      val seattleCase = client.get("/products/case-456?customer=guest").body<ProductPage>()
+      val phoenixCase =
+        Json.decodeFromString<ProductPage>(client.get("/products/case-456?customer=member").bodyAsText())
+      val seattleCase =
+        Json.decodeFromString<ProductPage>(client.get("/products/case-456?customer=guest").bodyAsText())
       assertTrue(phoenixCase.availability.inStock)
       assertFalse(seattleCase.availability.inStock)
       assertEquals(null, seattleCase.availability.estimatedDelivery)
       assertEquals(72, seattleCase.reviews.count)
       assertEquals(listOf("headphones-123", "stand-789"), seattleCase.recommendations.map { it.id })
-      val seattleHeadphones = client.get("/products/headphones-123?customer=guest").body<ProductPage>()
+      val seattleHeadphones =
+        Json.decodeFromString<ProductPage>(client.get("/products/headphones-123?customer=guest").bodyAsText())
       assertEquals(listOf("stand-789", "case-456"), seattleHeadphones.recommendations.map { it.id })
     }
 }
