@@ -1,137 +1,49 @@
-# Product-page BFF
+# Build a product page with Mosaic
 
-One endpoint assembles an online store's product page from six downstream service
-interfaces. The included local fixtures make it runnable without external services;
-they are not real HTTP clients or a performance benchmark.
+A product page needs more than a catalog lookup. The shopper needs a price, a delivery estimate, reviews, and recommendations with prices of their own. This example shows how to build that response in Kotlin: start independent work together, let each section ask for what it needs, and share lookups within the request.
+
+## Try it
+
+From the repository root, start the Ktor server. The example uses a Java 21 toolchain and local fixtures, so there are no external services to set up.
 
 ```sh
 ./gradlew -p examples :product-page-example:run
+```
+
+In another terminal:
+
+```sh
 curl 'http://localhost:8081/products/headphones-123?customer=member'
 ```
 
-The response contains `product` (details/images), `price`, `availability` (stock and
-delivery date), `reviews`, and `recommendations` (product names and prices). Prices
-are decimal strings to avoid representing money as binary floating point. Omit
-`customer=member` to see the guest price. This parameter selects fixture data only;
-a production application must derive identity from its authenticated principal.
+The headphones cost $179.99 for a member and $199.99 if you leave off `?customer=member`. The query parameter just picks a demo shopper; a real app would use the signed-in customer.
 
-Example member response (the demo delivery date is two days from today for the Phoenix member):
+## Start with the response
 
-```json
-{
-  "product": {
-    "id": "headphones-123",
-    "name": "Wireless Headphones",
-    "description": "Over-ear noise-cancelling headphones",
-    "images": ["https://example.com/headphones.jpg"]
-  },
-  "price": { "amount": "179.99", "currency": "USD", "memberDiscountApplied": true },
-  "availability": { "inStock": true, "estimatedDelivery": "2026-11-15" },
-  "reviews": { "averageRating": 4.6, "count": 328 },
-  "recommendations": [
-    {
-      "id": "case-456", "name": "Travel Case",
-      "price": { "amount": "24.99", "currency": "USD", "memberDiscountApplied": false }
-    },
-    {
-      "id": "stand-789", "name": "Headphone Stand",
-      "price": { "amount": "19.99", "currency": "USD", "memberDiscountApplied": false }
-    }
-  ]
-}
-```
+Open [`ProductPageTiles.kt`](src/main/kotlin/org/buildmosaic/example/product/ProductPageTiles.kt). The first Tile, `ProductPageTile`, describes the five pieces of the response. It starts them with `composeAsync` before awaiting them. Reviews can load while pricing waits for the customer lookup. Delivery and recommendations use that same customer result for the shopper’s location.
 
-## Follow the response
+## Reuse the work behind each section
 
-Start with [`ProductPageTile`](src/main/kotlin/org/buildmosaic/example/product/ProductPageTiles.kt).
-It starts each response section before awaiting results:
-
-```kotlin
-val ProductPageTile by singleTile {
-  val product = composeAsync(SelectedProductTile)
-  val offer = composeAsync(ProductOffersTile, source(ProductId))
-  val availability = composeAsync(AvailabilityTile)
-  val reviews = composeAsync(ReviewsTile)
-  val recommendations = composeAsync(RecommendationsTile)
-
-  ProductPage(
-    product = product.await(),
-    price = offer.await().price,
-    availability = availability.await(),
-    reviews = reviews.await(),
-    recommendations = recommendations.await(),
-  )
-}
-```
-
-Arrows mean “composes”; blue nodes are shared dependencies.
+The main price and the recommendation cards both use `ProductOffersTile`. Given a product ID, it pairs catalog details with a price for the current customer.
 
 ```mermaid
-flowchart TB
-    page["ProductPageTile<br/>Complete response"]
-    selected["SelectedProductTile<br/>Requested product"]
-    offers["ProductOffersTile<br/>Product + member price"]
-    availability["AvailabilityTile<br/>Delivery service"]
-    reviews["ReviewsTile<br/>Review service"]
-    recommendations["RecommendationsTile<br/>Ranked cards"]
-    ids["RecommendationIdsTile<br/>Recommendation service"]
-    products["ProductsTile<br/>Catalog service · keyed"]
-    prices["PricesTile<br/>Pricing service · keyed"]
-    customer["CustomerTile<br/>Customer service"]
-
-    page --> selected
-    page --> offers
-    page --> availability
-    page --> reviews
-    page --> recommendations
-    selected --> products
-    offers --> products
-    offers --> prices
-    prices --> customer
-    availability --> customer
-    recommendations --> ids
-    recommendations --> offers
-    ids --> selected
-    ids --> customer
-
-    classDef shared fill:#e0f2fe,stroke:#0284c7,color:#0f172a
-    class selected,offers,products,customer shared
+flowchart TD
+    page["Product page"] --> price["Main product price"]
+    page --> cards["Recommendation cards"]
+    price --> offer["Product offer, keyed by ID"]
+    cards --> offer
+    offer --> catalog["Catalog lookup"]
+    offer --> pricing["Customer-aware pricing"]
 ```
 
-## Shared work
+If the same ID comes up twice, Mosaic shares the offer work within that request, even if the first lookup is still running. Different IDs can be fetched together: once the ranked recommendation IDs arrive, the cards ask for all their offers at once. That doesn't require the main product lookup to wait for recommendations.
 
-The graph lives in
-[`ProductPageTiles.kt`](src/main/kotlin/org/buildmosaic/example/product/ProductPageTiles.kt),
-root first. Both the main product and recommendation cards use `ProductOffersTile`
-to join catalog details with member-aware prices. Pricing, delivery and
-recommendations share `CustomerTile` for membership and location.
+[`Application.kt`](src/main/kotlin/org/buildmosaic/example/product/Application.kt) shows how Ktor supplies the product and customer IDs and creates a fresh Mosaic for each request.
 
-Recommendation selection returns ranked IDs; card assembly keeps that order and
-requests their offers together. Repeated keys reuse the same catalog/pricing work.
-Batching is opportunistic: later recommendation IDs need not join the main
-product's backend call. Each HTTP request has its own Mosaic and cache.
+## Test it
 
-## Services and errors
-
-`Services.kt` provides six suspending service contracts and local fixtures.
-`member` lives in Phoenix; `guest` in Seattle, where the travel case is out of
-stock. Reviews, related products and recommendation ranking vary with the inputs.
-Try `/products/case-456?customer=guest` too.
-
-A missing requested product returns 404. Missing required data for a recommendation
-or price returns 502. The endpoint requires all sections rather than returning a
-partial page. Real service clients would own their transport timeouts and retry
-policy.
-
-## Tests
-
-[`ProductTileTest.kt`](src/test/kotlin/org/buildmosaic/example/product/ProductTileTest.kt)
-shows **mosaic-test** with substituted Tile dependencies and recording services:
-location/membership forwarding, keyed offer assembly and ranked recommendations.
-[`ProductPageTest.kt`](src/test/kotlin/org/buildmosaic/example/product/ProductPageTest.kt)
-covers the HTTP contract and errors, location-sensitive results, and one
-integration case exercising real keyed reuse and bulk lookup.
+[`ProductTileTest.kt`](src/test/kotlin/org/buildmosaic/example/product/ProductTileTest.kt) shows how to test a Tile with `mosaic-test`. [`ProductPageTest.kt`](src/test/kotlin/org/buildmosaic/example/product/ProductPageTest.kt) exercises the endpoint, including what happens when the same product appears in more than one section.
 
 ```sh
-./gradlew -p examples :product-page-example:test :product-page-example:ktlintCheck
+./gradlew -p examples :product-page-example:test
 ```
