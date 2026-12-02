@@ -176,7 +176,7 @@ for (const width of [320, 390, 430, 600]) {
       }
       const shared = graph.locator('[data-tile="ProductOffersTile"]');
       await expect(shared.locator('span')).toHaveText('Shared by price and cards');
-      await expect(graph).toHaveAccessibleName(/same product ID within one Mosaic/);
+      await expect(graph).toHaveAccessibleName(/same product ID appears in both branches/);
       const geometry = await graph.evaluate((el) => {
         const box = (node: Element) => {
           const { left, right, top, bottom } = node.getBoundingClientRect();

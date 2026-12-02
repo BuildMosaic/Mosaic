@@ -94,9 +94,10 @@ val RecommendationsTile by singleTile {
 }
 ```
 
-Both branches share offer work for any identical product ID, even when the first
-lookup is still running. Reuse is scoped to the **same Mosaic, Tile instance, and
-key**; a new Mosaic starts fresh.
+If a product ID appears in both branches, they share its offer work, even while
+the first lookup is running. In the shipped example, pricing, delivery, and
+recommendations all share one `CustomerTile` execution. Reuse is scoped to the
+**same Mosaic, Tile instance, and key**; a new Mosaic starts fresh.
 [More on caching and identity →](https://BuildMosaic.org/concepts/shared-work/)
 
 ## 🔧 **Fetch by Key with MultiTile**

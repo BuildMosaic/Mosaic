@@ -12,7 +12,7 @@ test('composition dependencies use distinct node anchors and never cross or over
   ]);
   await expect(page.locator('.graph-shared text')).toHaveText('ProductOffersTile');
   await expect(page.locator('.composition-figure figcaption')).toHaveText(
-    'Two branches share offers for the same product ID.',
+    'Two branches use the same offer lookup. Matching IDs reuse work.',
   );
   const edges = await page.locator('.graph-edges path').evaluateAll((paths) => {
     const bounds = new Map(

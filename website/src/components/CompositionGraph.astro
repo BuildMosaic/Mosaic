@@ -3,8 +3,8 @@
     <title id="composition-title">A product response, composed from shared work</title>
     <desc id="composition-desc">
       ProductPageTile composes RecommendationsTile and ProductOffersTile. RecommendationsTile also composes
-      ProductOffersTile, sharing work for the same product ID within one Mosaic. ProductOffersTile composes ProductsTile
-      and PricesTile. Arrows point to selected dependencies.
+      ProductOffersTile. If the same product ID appears in both branches, they share offer work within one Mosaic.
+      ProductOffersTile composes ProductsTile and PricesTile. Arrows point to selected dependencies.
     </desc>
     <defs>
       <marker id="dependency-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
@@ -57,7 +57,7 @@
   <div
     class="mobile-composition"
     role="img"
-    aria-label="ProductPageTile composes RecommendationsTile and ProductOffersTile. RecommendationsTile also composes ProductOffersTile, sharing work for the same product ID within one Mosaic. ProductOffersTile composes ProductsTile and PricesTile. Arrows point to selected dependencies."
+    aria-label="ProductPageTile composes RecommendationsTile and ProductOffersTile. RecommendationsTile also composes ProductOffersTile. If the same product ID appears in both branches, they share offer work within one Mosaic. ProductOffersTile composes ProductsTile and PricesTile. Arrows point to selected dependencies."
   >
     <div class="mobile-graph-node mobile-page" data-tile="ProductPageTile">
       <code>ProductPageTile</code>
@@ -124,5 +124,5 @@
       <code>PricesTile</code>
     </div>
   </div>
-  <figcaption>Two branches share offers for the same product ID.</figcaption>
+  <figcaption>Two branches use the same offer lookup. Matching IDs reuse work.</figcaption>
 </figure>

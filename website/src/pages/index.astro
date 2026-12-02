@@ -150,7 +150,7 @@ const description =
               The main price and recommendation cards both need product offers. If a product appears in both branches,
               they share the lookup and its result.
             </p>
-            <p>No branch needs to know who else is asking.</p>
+            <p>Pricing, delivery, and recommendations also share the same customer lookup in every request.</p>
             <a class="text-link" href="/concepts/shared-work/">
               Shared work and cache identity <Arrow />
             </a>
@@ -159,7 +159,7 @@ const description =
             <div
               class="shared-flow"
               role="img"
-              aria-label="ProductPageTile and RecommendationsTile share ProductOffersTile work for the same product ID within one Mosaic."
+              aria-label="ProductPageTile and RecommendationsTile both use ProductOffersTile. Matching product IDs share its work within one Mosaic."
             >
               <div class="shared-callers">
                 <code>ProductPageTile</code>
@@ -168,7 +168,7 @@ const description =
               <div class="convergence" aria-hidden="true"></div>
               <div class="shared-producer">
                 <code>ProductOffersTile</code>
-                <span>One shared execution</span>
+                <span>One execution per matching ID</span>
               </div>
             </div>
             <Code code={example('RecommendationsTile')} lang="kotlin" title="ProductPageTiles.kt" />
