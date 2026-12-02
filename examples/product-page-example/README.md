@@ -1,6 +1,6 @@
-# Build a product page with Mosaic
+# A product-page API with Ktor and Mosaic
 
-A product page needs more than a catalog lookup. The shopper needs a price, a delivery estimate, reviews, and recommendations with prices of their own. This example shows how to build that response in Kotlin: start independent work together, let each section ask for what it needs, and share lookups within the request.
+A product page needs more than a catalog lookup. The shopper needs a price, a delivery estimate, reviews, and recommendations with prices of their own. This Kotlin backend-for-frontend (BFF) uses Mosaic to combine data from several services. Independent lookups run concurrently, and sections share work when they need the same data.
 
 ## Try it
 
@@ -16,7 +16,7 @@ In another terminal:
 curl 'http://localhost:8081/products/headphones-123?customer=member'
 ```
 
-The headphones cost $179.99 for a member and $199.99 if you leave off `?customer=member`. The query parameter just picks a demo shopper; a real app would use the signed-in customer.
+The response shows the member price of $179.99. To see the $199.99 guest price, run the same request without the query parameter. A real app would get the customer’s identity from the signed-in session.
 
 ## Start with the response
 
@@ -36,7 +36,7 @@ flowchart TD
     offer --> pricing["Customer-aware pricing"]
 ```
 
-If the same ID comes up twice, Mosaic shares the offer work within that request, even if the first lookup is still running. Different IDs can be fetched together: once the ranked recommendation IDs arrive, the cards ask for all their offers at once. That doesn't require the main product lookup to wait for recommendations.
+If the same ID comes up twice, Mosaic shares the offer work within that request, even if the first lookup is still running. Mosaic can batch lookups for different IDs: once the ranked recommendation IDs arrive, the cards ask for all their offers at once. That doesn't require the main product lookup to wait for recommendations.
 
 [`Application.kt`](src/main/kotlin/org/buildmosaic/example/product/Application.kt) shows how Ktor supplies the product and customer IDs and creates a fresh Mosaic for each request.
 
