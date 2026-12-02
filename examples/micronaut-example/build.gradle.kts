@@ -12,6 +12,7 @@ dependencies {
 
   // Micronaut dependencies
   implementation("io.micronaut:micronaut-http-server-netty")
+  implementation("io.micronaut:micronaut-jackson-databind")
   implementation("io.micronaut.kotlin:micronaut-kotlin-runtime")
   implementation(libs.kotlinx.serialization.json)
   implementation("org.yaml:snakeyaml")
