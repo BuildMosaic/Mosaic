@@ -8,14 +8,24 @@ Mosaic is a Kotlin library for building backends one response at a time. Start w
 A **Tile** is a reusable piece of suspending work. It can read dependencies and compose other Tiles. A **Mosaic** executes those Tiles, sharing repeated work within that instance. A **Canvas** supplies application services and request input. A **MultiTile** does keyed work with reuse and opportunistic batching.
 
 ```kotlin
-val OrderPageTile by singleTile {
-  val summary = composeAsync(OrderSummaryTile)
-  val logistics = composeAsync(LogisticsTile)
-  OrderPage(summary.await(), logistics.await())
+val ProductPageTile by singleTile {
+  val product = composeAsync(SelectedProductTile)
+  val offer = composeAsync(ProductOffersTile, source(ProductId))
+  val availability = composeAsync(AvailabilityTile)
+  val reviews = composeAsync(ReviewsTile)
+  val recommendations = composeAsync(RecommendationsTile)
+
+  ProductPage(
+    product = product.await(),
+    price = offer.await().price,
+    availability = availability.await(),
+    reviews = reviews.await(),
+    recommendations = recommendations.await(),
+  )
 }
 ```
 
-The example uses the models and dependencies in the [shared order library](https://github.com/BuildMosaic/Mosaic/tree/runtime-1.0.0/examples/tile-library). Summary and logistics can run concurrently. Each branch asks for its own requirements; repeated requests for the same Tile share one execution.
+In the [product-page example](https://github.com/BuildMosaic/Mosaic/tree/main/examples/product-page-example), reviews and the other sections can start before their results are needed. Each branch asks for its own dependencies. For example, pricing and delivery share the customer lookup within one request.
 
 Learn how [Tiles form a dynamic dependency graph](/concepts/tiles/#compose-a-dynamic-dependency-graph) as the response is composed.
 

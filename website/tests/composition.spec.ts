@@ -2,18 +2,17 @@ import { test, expect } from '@playwright/test';
 
 test('composition dependencies use distinct node anchors and never cross or overlap', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('img', { name: /^An order response, composed from shared work/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: /^A product response, composed from shared work/ })).toBeVisible();
   await expect(page.locator('.graph-node text')).toHaveText([
-    'OrderPageTile',
-    'OrderSummaryTile',
-    'LogisticsTile',
-    'CustomerTile',
-    'LineItemsTile',
-    'OrderTile',
+    'ProductPageTile',
+    'RecommendationsTile',
+    'ProductOffersTile',
+    'ProductsTile',
+    'PricesTile',
   ]);
-  await expect(page.locator('.graph-shared text')).toHaveText('OrderTile');
+  await expect(page.locator('.graph-shared text')).toHaveText('ProductOffersTile');
   await expect(page.locator('.composition-figure figcaption')).toHaveText(
-    'Three branches. One OrderTile execution per Mosaic.',
+    'Two branches share offers for the same product ID.',
   );
   const edges = await page.locator('.graph-edges path').evaluateAll((paths) => {
     const bounds = new Map(
@@ -43,13 +42,11 @@ test('composition dependencies use distinct node anchors and never cross or over
   });
   expect(edges.map(({ source, target }) => `${source} → ${target}`).sort()).toEqual(
     [
-      'OrderPageTile → OrderSummaryTile',
-      'OrderPageTile → LogisticsTile',
-      'OrderSummaryTile → CustomerTile',
-      'OrderSummaryTile → LineItemsTile',
-      'OrderSummaryTile → OrderTile',
-      'CustomerTile → OrderTile',
-      'LineItemsTile → OrderTile',
+      'ProductPageTile → RecommendationsTile',
+      'ProductPageTile → ProductOffersTile',
+      'RecommendationsTile → ProductOffersTile',
+      'ProductOffersTile → ProductsTile',
+      'ProductOffersTile → PricesTile',
     ].sort(),
   );
   for (const edge of edges) expect(edge.anchored, `${edge.source} → ${edge.target}`).toBe(true);

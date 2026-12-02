@@ -1,73 +1,66 @@
 <figure class="composition-figure">
   <svg viewBox="0 0 620 290" role="img" aria-labelledby="composition-title composition-desc">
-    <title id="composition-title">An order response, composed from shared work</title>
+    <title id="composition-title">A product response, composed from shared work</title>
     <desc id="composition-desc">
-      OrderPageTile composes OrderSummaryTile and LogisticsTile. OrderSummaryTile composes CustomerTile, LineItemsTile,
-      and OrderTile. Customer and line items also compose the same OrderTile. These are selected static dependencies;
-      arrows point to work a Tile needs.
+      ProductPageTile composes RecommendationsTile and ProductOffersTile. RecommendationsTile also composes
+      ProductOffersTile, sharing work for the same product ID within one Mosaic. ProductOffersTile composes ProductsTile
+      and PricesTile. Arrows point to selected dependencies.
     </desc>
     <defs>
       <marker id="dependency-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
         <path d="M0 0 L8 4 L0 8" fill="var(--m-blue)"></path>
       </marker>
     </defs>
+
     <g class="graph-edges" fill="none" stroke-width="2" marker-end="url(#dependency-arrow)">
-      <path data-source="OrderPageTile" data-target="OrderSummaryTile" d="M280 45 L280 62 L230 62 L230 86"></path>
-      <path data-source="OrderPageTile" data-target="LogisticsTile" d="M350 45 L350 62 L520 62 L520 86"></path>
-      <path data-source="OrderSummaryTile" data-target="CustomerTile" d="M174 122 L174 141 L113 141 L113 163"></path>
-      <path data-source="OrderSummaryTile" data-target="LineItemsTile" d="M286 122 L286 141 L347 141 L347 163"></path>
-      <path data-source="OrderSummaryTile" data-target="OrderTile" d="M230 122 L230 240"></path>
-      <path data-source="CustomerTile" data-target="OrderTile" d="M113 199 L113 222 L179 222 L179 240"></path>
-      <path data-source="LineItemsTile" data-target="OrderTile" d="M347 199 L347 222 L281 222 L281 240"></path>
+      <path data-source="ProductPageTile" data-target="RecommendationsTile" d="M265 44 L265 62 L175 62 L175 82"></path>
+      <path data-source="ProductPageTile" data-target="ProductOffersTile" d="M355 44 L355 156"></path>
+      <path
+        data-source="RecommendationsTile"
+        data-target="ProductOffersTile"
+        d="M235 118 L235 139 L270 139 L270 156"
+      ></path>
+      <path data-source="ProductOffersTile" data-target="ProductsTile" d="M265 192 L265 219 L210 219 L210 244"></path>
+      <path data-source="ProductOffersTile" data-target="PricesTile" d="M355 192 L355 219 L410 219 L410 244"></path>
     </g>
-    <g class="graph-node" data-tile="OrderPageTile">
-      <rect x="227" y="9" width="166" height="36"></rect>
-      <text x="310" y="32">
-        OrderPageTile
+    <g class="graph-node" data-tile="ProductPageTile">
+      <rect x="225" y="8" width="170" height="36"></rect>
+      <text x="310" y="31">
+        ProductPageTile
       </text>
     </g>
-    <g class="graph-node" data-tile="OrderSummaryTile">
-      <rect x="137" y="86" width="186" height="36"></rect>
-      <text x="230" y="109">
-        OrderSummaryTile
+    <g class="graph-node" data-tile="RecommendationsTile">
+      <rect x="70" y="82" width="210" height="36"></rect>
+      <text x="175" y="105">
+        RecommendationsTile
       </text>
     </g>
-    <g class="graph-node" data-tile="LogisticsTile">
-      <rect x="445" y="86" width="150" height="36"></rect>
-      <text x="520" y="109">
-        LogisticsTile
+    <g class="graph-node graph-shared" data-tile="ProductOffersTile">
+      <rect x="211" y="156" width="198" height="36"></rect>
+      <text x="310" y="179">
+        ProductOffersTile
       </text>
     </g>
-    <g class="graph-node" data-tile="CustomerTile">
-      <rect x="20" y="163" width="186" height="36"></rect>
-      <text x="113" y="186">
-        CustomerTile
+    <g class="graph-node" data-tile="ProductsTile">
+      <rect x="137" y="244" width="146" height="36"></rect>
+      <text x="210" y="267">
+        ProductsTile
       </text>
     </g>
-    <g class="graph-node" data-tile="LineItemsTile">
-      <rect x="254" y="163" width="186" height="36"></rect>
-      <text x="347" y="186">
-        LineItemsTile
+    <g class="graph-node" data-tile="PricesTile">
+      <rect x="337" y="244" width="146" height="36"></rect>
+      <text x="410" y="267">
+        PricesTile
       </text>
     </g>
-    <g class="graph-node graph-shared" data-tile="OrderTile">
-      <rect x="155" y="240" width="150" height="36"></rect>
-      <text x="230" y="263">
-        OrderTile
-      </text>
-    </g>
-    <path d="M347 241 L362 256 L347 271 L332 256Z" fill="var(--m-orange)"></path>
-    <text class="graph-note" x="373" y="260">
-      shared work
-    </text>
   </svg>
   <div
     class="mobile-composition"
     role="img"
-    aria-label="OrderPageTile composes OrderSummaryTile and LogisticsTile. OrderSummaryTile composes CustomerTile, LineItemsTile, and OrderTile. CustomerTile and LineItemsTile also compose the same OrderTile: three callers, executed once per Mosaic. Arrows point to dependencies."
+    aria-label="ProductPageTile composes RecommendationsTile and ProductOffersTile. RecommendationsTile also composes ProductOffersTile, sharing work for the same product ID within one Mosaic. ProductOffersTile composes ProductsTile and PricesTile. Arrows point to selected dependencies."
   >
-    <div class="mobile-graph-node mobile-page" data-tile="OrderPageTile">
-      <code>OrderPageTile</code>
+    <div class="mobile-graph-node mobile-page" data-tile="ProductPageTile">
+      <code>ProductPageTile</code>
     </div>
     <svg
       class="mobile-graph-edges mobile-page-edges"
@@ -89,38 +82,31 @@
           <path d="M0 0 L8 4 L0 8" fill="var(--m-blue)"></path>
         </marker>
       </defs>
-      <path data-source="OrderPageTile" data-target="OrderSummaryTile" d="M160 0 V20 H100 V40"></path>
-      <path data-source="OrderPageTile" data-target="LogisticsTile" d="M240 0 V20 H300 V40"></path>
+
+      <path data-source="ProductPageTile" data-target="RecommendationsTile" d="M167 0 V20 H150 V40"></path>
     </svg>
-    <div class="mobile-graph-node mobile-summary" data-tile="OrderSummaryTile">
-      <code>OrderSummaryTile</code>
-    </div>
-    <div class="mobile-graph-node mobile-logistics" data-tile="LogisticsTile">
-      <code>LogisticsTile</code>
+    <div class="mobile-graph-node mobile-recommendations" data-tile="RecommendationsTile">
+      <code>RecommendationsTile</code>
     </div>
     <svg
-      class="mobile-graph-edges mobile-summary-edges"
+      class="mobile-graph-edges mobile-direct-edge"
+      viewBox="0 0 400 100"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path data-source="ProductPageTile" data-target="ProductOffersTile" d="M250 0 V8 H284 V92 H250 V100"></path>
+    </svg>
+    <svg
+      class="mobile-graph-edges mobile-recommendations-edges"
       viewBox="0 0 400 48"
       preserveAspectRatio="none"
       aria-hidden="true"
     >
-      <path data-source="OrderSummaryTile" data-target="CustomerTile" d="M60 0 V48"></path>
-      <path data-source="OrderSummaryTile" data-target="LineItemsTile" d="M140 0 V12 H300 V48"></path>
+      <path data-source="RecommendationsTile" data-target="ProductOffersTile" d="M150 0 V24 H170 V48"></path>
     </svg>
-    <!-- This direct dependency passes between the two callers without touching them. -->
-    <svg
-      class="mobile-graph-edges mobile-direct-edge"
-      viewBox="0 0 400 128"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      <path data-source="OrderSummaryTile" data-target="OrderTile" d="M100 0 V32 H200 V128"></path>
-    </svg>
-    <div class="mobile-graph-node mobile-customer" data-tile="CustomerTile">
-      <code>CustomerTile</code>
-    </div>
-    <div class="mobile-graph-node mobile-line-items" data-tile="LineItemsTile">
-      <code>LineItemsTile</code>
+    <div class="mobile-graph-node mobile-shared" data-tile="ProductOffersTile">
+      <code>ProductOffersTile</code>
+      <span>Shared by price and cards</span>
     </div>
     <svg
       class="mobile-graph-edges mobile-shared-edges"
@@ -128,13 +114,15 @@
       preserveAspectRatio="none"
       aria-hidden="true"
     >
-      <path data-source="CustomerTile" data-target="OrderTile" d="M100 0 V20 H140 V40"></path>
-      <path data-source="LineItemsTile" data-target="OrderTile" d="M300 0 V20 H260 V40"></path>
+      <path data-source="ProductOffersTile" data-target="ProductsTile" d="M170 0 V20 H100 V40"></path>
+      <path data-source="ProductOffersTile" data-target="PricesTile" d="M230 0 V20 H300 V40"></path>
     </svg>
-    <div class="mobile-graph-node mobile-shared" data-tile="OrderTile">
-      <code>OrderTile</code>
-      <span>3 callers · 1 execution</span>
+    <div class="mobile-graph-node mobile-products" data-tile="ProductsTile">
+      <code>ProductsTile</code>
+    </div>
+    <div class="mobile-graph-node mobile-prices" data-tile="PricesTile">
+      <code>PricesTile</code>
     </div>
   </div>
-  <figcaption>Three branches. One OrderTile execution per Mosaic.</figcaption>
+  <figcaption>Two branches share offers for the same product ID.</figcaption>
 </figure>

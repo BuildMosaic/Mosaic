@@ -1,5 +1,7 @@
 package org.buildmosaic.example.product
 
+import org.buildmosaic.core.injection.Canvas
+import org.buildmosaic.core.injection.canvas
 import java.time.LocalDate
 
 fun interface CatalogService {
@@ -112,3 +114,13 @@ data class ProductServices(
   val reviews: ReviewService,
   val recommendations: RecommendationService,
 )
+
+suspend fun productCanvas(services: ProductServices): Canvas =
+  canvas {
+    instance(services.catalog)
+    instance(services.customers)
+    instance(services.pricing)
+    instance(services.delivery)
+    instance(services.reviews)
+    instance(services.recommendations)
+  }

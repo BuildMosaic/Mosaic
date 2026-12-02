@@ -6,7 +6,7 @@ description:
 ---
 
 import { Code } from '@astrojs/starlight/components';
-import productPageTiles from '../../../../../examples/product-page-example/src/main/kotlin/org/buildmosaic/example/product/ProductPageTiles.kt?raw';
+import productPageTiles from '../../../../../examples/product-page/src/main/kotlin/org/buildmosaic/example/product/ProductPageTiles.kt?raw';
 
 export const declaration = (name) =>
   productPageTiles
@@ -85,7 +85,7 @@ val page = applicationCanvas.withLayer {
 ```
 
 Use this inside a suspending handler with the example's declarations and `org.buildmosaic.core.injection.withMosaic`
-imported. Your HTTP framework serializes `page` and handles routing, status codes, and server lifecycle. See
+imported. The HTTP layer serializes `page` and handles routing, status codes, and server lifecycle. See
 [using Mosaic with an HTTP framework](/guides/frameworks/) for Spring Boot, Ktor, and Micronaut setup.
 
 If the handler needs more than one result, start them inside that same block. Calling `withMosaic` twice creates

@@ -7,19 +7,16 @@ Reuse belongs to one Mosaic instance. Calls using the same Tile instance share i
 
 ## Share a Mosaic at the request boundary
 
-The order page and total both reach `LineItemsTile`. Create one request Mosaic and use it for both results:
+In the [product-page example](/guides/kotlin-api-aggregation/#share-dependencies-across-branches), pricing, delivery, and recommendation lookup all need the same customer. Create one Mosaic for the entire response:
 
 ```kotlin
-applicationCanvas.withLayer {
-  instance(OrderKey, orderId)
-}.withMosaic {
-  val page = composeAsync(OrderPageTile)
-  val total = composeAsync(OrderTotalTile)
-  println("${page.await().summary.order.id}: ${total.await()}")
-}
+val page = applicationCanvas.withLayer {
+  instance(ProductId, productId)
+  instance(CustomerId, customerId)
+}.withMosaic { compose(ProductPageTile) }
 ```
 
-This excerpt belongs in a suspending handler, with the order example's declarations and `org.buildmosaic.core.injection.withMosaic` imported. One branch may start `LineItemsTile` before the other reaches it. Both reuse its producer and value.
+This excerpt belongs in a suspending handler, with the example's declarations and `org.buildmosaic.core.injection.withMosaic` imported. One branch may start `CustomerTile` before another reaches it. All three share its producer and value.
 
 `withMosaic` inherits the request coroutine's dispatcher and context. Producers are children of its Job and supervised from one another. Request cancellation cancels unfinished work. Normal or exceptional block exit cancels unfinished speculative work and waits for producer and attached-child cleanup.
 
@@ -28,7 +25,7 @@ The `Deferred` returned by `composeAsync` represents Mosaic-owned shared work. A
 Libraries can keep Canvas out of a handler API:
 
 ```kotlin
-suspend fun handler(mosaic: Mosaic): OrderPage = mosaic.compose(OrderPageTile)
+suspend fun handler(mosaic: Mosaic): ProductPage = mosaic.compose(ProductPageTile)
 
 // At the request boundary:
 val page = requestCanvas.withMosaic { handler(this) }

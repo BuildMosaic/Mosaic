@@ -7,10 +7,11 @@ plugins {
 val mosaicVersion: String by rootProject.extra
 
 dependencies {
-  implementation(project(":tile-library"))
+  implementation(project(":product-page"))
   implementation("org.buildmosaic:mosaic-core:$mosaicVersion")
   implementation("org.springframework.boot:spring-boot-starter-web:3.2.5")
   implementation(kotlin("reflect"))
+  implementation(libs.kotlinx.serialization.json)
   implementation(libs.kotlinx.coroutines.core)
   implementation("org.jetbrains.kotlinx:kotlinx-coroutines-reactor:${libs.versions.coroutines.get()}")
   testImplementation(kotlin("test"))
@@ -26,5 +27,5 @@ tasks.withType<Test> {
 }
 
 application {
-  mainClass.set("org.buildmosaic.spring.orders.SpringExampleApplicationKt")
+  mainClass.set("org.buildmosaic.spring.product.SpringExampleApplicationKt")
 }

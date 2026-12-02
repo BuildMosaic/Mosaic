@@ -816,20 +816,17 @@ thead th:last-child {
   .mobile-page {
     grid-area: 1 / 1 / 2 / 5;
   }
-  .mobile-summary {
-    grid-area: 3 / 1 / 4 / 3;
+  .mobile-recommendations {
+    grid-area: 3 / 1 / 4 / 4;
   }
-  .mobile-logistics {
-    grid-area: 3 / 3 / 4 / 5;
+  .mobile-products {
+    grid-area: 7 / 1 / 8 / 3;
   }
-  .mobile-customer {
-    grid-area: 5 / 1 / 6 / 3;
-  }
-  .mobile-line-items {
-    grid-area: 5 / 3 / 6 / 5;
+  .mobile-prices {
+    grid-area: 7 / 3 / 8 / 5;
   }
   .mobile-shared {
-    grid-area: 7 / 1 / 8 / 5;
+    grid-area: 5 / 1 / 6 / 5;
     padding: 0.5rem 0.75rem;
     background: var(--m-orange);
     color: var(--m-navy);
@@ -855,11 +852,11 @@ thead th:last-child {
   .mobile-page-edges {
     grid-area: 2 / 1 / 3 / 5;
   }
-  .mobile-summary-edges {
+  .mobile-recommendations-edges {
     grid-area: 4 / 1 / 5 / 5;
   }
   .mobile-direct-edge {
-    grid-area: 4 / 1 / 7 / 5;
+    grid-area: 2 / 1 / 5 / 5;
   }
   .mobile-shared-edges {
     grid-area: 6 / 1 / 7 / 5;
