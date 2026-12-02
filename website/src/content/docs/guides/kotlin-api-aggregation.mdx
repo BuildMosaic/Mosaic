@@ -6,199 +6,100 @@ description:
 ---
 
 import { Code } from '@astrojs/starlight/components';
-import orderPage from '../../../../../examples/tile-library/src/main/kotlin/org/buildmosaic/library/tile/OrderPageTile.kt?raw';
-import orderSummary from '../../../../../examples/tile-library/src/main/kotlin/org/buildmosaic/library/tile/OrderSummaryTile.kt?raw';
-import lineItems from '../../../../../examples/tile-library/src/main/kotlin/org/buildmosaic/library/tile/LineItemsTile.kt?raw';
-import products from '../../../../../examples/tile-library/src/main/kotlin/org/buildmosaic/library/tile/ProductsByIdTile.kt?raw';
-import orderTotal from '../../../../../examples/tile-library/src/main/kotlin/org/buildmosaic/library/tile/OrderTotalTile.kt?raw';
+import productPage from '../../../../../examples/product-page-example/src/main/kotlin/org/buildmosaic/example/product/ProductPageTiles.kt?raw';
 
-export const declaration = (source) =>
-  source
+export const tile = (name) =>
+  productPage
     .split(/\n(?=val )/)
-    .at(-1)
+    .find((declaration) => declaration.startsWith(`val ${name} by `))
     .trim();
 
-An order endpoint needs customer details, products, prices, and shipping quotes. Those values come from several
-services, and more than one branch needs the same order. Mosaic lets each part of the response ask for its own
-dependencies while sharing repeated work within the request.
+An online store's product page needs a price, a delivery estimate, reviews, and recommendations. Each section needs
+different data, but several need the same customer or product. This guide builds a single Kotlin endpoint from those
+services and shows how Mosaic shares the overlapping work within a request.
 
-This guide follows the repository's
-[order example](https://github.com/BuildMosaic/Mosaic/tree/main/examples/tile-library). Its services use in-memory data
-so you can run it without external accounts. In an application, service methods can call your existing backend APIs.
-Mosaic handles composition; your clients still own HTTP requests, timeouts, and retries.
-
-If you are new to the library, complete the [Quick Start](/start/quick-start/) first. The snippets below use the order
-example's models, service bindings, and Tile declarations.
+Follow the [runnable Ktor product-page example](https://github.com/BuildMosaic/Mosaic/tree/main/examples/product-page-example).
+It uses local fixtures, so you don't need backend accounts or credentials. If you haven't used Mosaic before, start with
+the [Quick Start](/start/quick-start/).
 
 ## Start with the response
 
-The response has two parts: an order summary and logistics. Write a Tile for each, then compose them into the page:
+The page asks for its five sections without having to know how they fetch their data:
 
-<Code code={declaration(orderPage)} lang="kotlin" title="OrderPageTile.kt" />
+<Code code={tile('ProductPageTile')} lang="kotlin" title="ProductPageTiles.kt" />
 
-Both branches start before either result is awaited. Use `composeAsync` for independent work and `compose` when the next
-operation needs a result before it can proceed. [Concurrent work](/concepts/concurrency/) explains the execution and
-failure boundaries.
-
-Each branch can follow the same pattern. The summary needs the order, customer, and line items:
-
-<Code code={declaration(orderSummary)} lang="kotlin" title="OrderSummaryTile.kt" />
-
-The page Tile does not need to know which services the summary calls. It depends on the response part it needs.
+Each `composeAsync` starts work before the page awaits the results. Reviews can load independently while pricing waits
+for customer details. Each branch declares its own dependencies. See [concurrent work](/concepts/concurrency/) for how
+execution and failures are handled.
 
 ## Share dependencies across branches
 
-`OrderSummaryTile` asks for `OrderTile` directly. `CustomerTile` and `LineItemsTile` also need that order. Because they
-use the same Tile instance in one Mosaic, they share its in-flight work and completed result.
+The main product price and the recommendation cards both ask for `ProductOffersTile`. Each offer pairs a catalog entry
+with its price for this customer. If both branches ask for the same product ID, Mosaic shares that work, including a
+lookup that's already running. Neither branch needs to know about the other.
 
-Keep reusable Tiles in stable declarations, as this example does. Creating a new Tile inside each caller creates
-separate cache identities. Reuse is local to the Mosaic instance, not an application-wide or distributed cache. See
-[request-scoped caching and identity](/concepts/shared-work/).
+The same principle applies to dependencies without keys: pricing, delivery, and recommendations all compose
+`CustomerTile`. Pricing uses its membership flag, while delivery and recommendations use its location. One request
+shares one customer result. See [shared work and identity](/concepts/shared-work/).
 
 ## Fetch products and prices by key
 
-The line-item branch first needs the order's product IDs and SKUs. Once it has them, product and pricing fetches can
-start independently:
+Recommendations are ranked product IDs. Once the list arrives, the example asks for all their offers at once, then
+builds the cards in the original order:
 
-<Code code={declaration(lineItems)} lang="kotlin" title="LineItemsTile.kt" />
+<Code code={tile('RecommendationsTile')} lang="kotlin" title="ProductPageTiles.kt" />
 
-`composeAsync` with a MultiTile returns a map of deferred values, one for each key. The loop awaits the product and
-price for each line item, then constructs the response model.
+The offer Tile starts catalog and pricing work concurrently. The catalog Tile uses a `MultiTile` so it can fetch several
+distinct keys in one service call:
 
-Wrap a service's bulk fetch in a MultiTile:
+<Code code={tile('ProductsTile')} lang="kotlin" title="ProductPageTiles.kt" />
 
-<Code code={declaration(products)} lang="kotlin" title="ProductsByIdTile.kt" />
-
-Repeated requests for equal keys share their work within the same Mosaic. Newly pending keys can join a batch before
-execution starts, but Mosaic does not intentionally wait to collect more keys. Exact batch boundaries depend on
-scheduling. Choose [bulk, per-key, or chunked fetching](/concepts/batching/) to fit the service's API and limits.
+Repeated keys share work. Different keys can be batched. Mosaic does not delay the first lookup to wait for later keys,
+so the main product and recommendations do not have to fit into one batch. See
+[batching strategies](/concepts/batching/) for bulk, per-key, and chunked fetching.
 
 ## Create one Mosaic per request
 
-Register your existing service instances in an application Canvas. At the request boundary, bind the order ID in a child
-Canvas and compose the page inside one `withMosaic` block:
+Register existing service instances once in an application Canvas. In the HTTP handler, add the request's product and
+customer IDs in a child Canvas, then compose the response:
 
 ```kotlin
 val page = applicationCanvas.withLayer {
-  instance(OrderKey, orderId)
-}.withMosaic { compose(OrderPageTile) }
+  instance(ProductId, productId)
+  instance(CustomerId, customerId)
+}.withMosaic { compose(ProductPageTile) }
 ```
 
-Use this inside a suspending handler with the example's declarations and `org.buildmosaic.core.injection.withMosaic`
-imported. Your HTTP framework serializes `page` and handles routing, status codes, and server lifecycle. The same
-composition works in the [Spring Boot, Ktor, and Micronaut examples](/guides/frameworks/).
-
-If the handler also needs the order total, start both results inside that same block. Calling `withMosaic` twice creates
-separate caches. Leaving the block cancels unfinished Tile work and waits for cleanup; it does not close the Canvas.
-Follow [resource ownership](/guides/resources/) when a Canvas creates closeable services.
+The child Canvas inherits the services. The `withMosaic` block gives the response a fresh scope for shared work. Your
+framework still owns routing and serialization, and your API clients still own their timeouts and retries. See
+[framework wiring](/guides/frameworks/) for other HTTP frameworks.
 
 ## Compare with plain coroutines
 
-Suppose the response also needs the order total. Both the summary and total use the same line items. Plain Kotlin
-coroutines can share that work too: create one `Deferred` and pass it to both consumers.
+Kotlin coroutines already let you run service calls concurrently. If two branches need the same result, you can start
+one `Deferred` and pass it to both. That works well when the caller already knows what the branches share.
 
-This version uses the same in-memory services and models as the order Tiles. Product and pricing calls start
-independently, and both consumers await the same `lineItems` value:
-
-```kotlin
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
-import org.buildmosaic.library.model.LineItemDetail
-import org.buildmosaic.library.model.OrderSummary
-import org.buildmosaic.library.service.CustomerService
-import org.buildmosaic.library.service.OrderService
-import org.buildmosaic.library.service.PricingService
-import org.buildmosaic.library.service.ProductService
-
-suspend fun coroutineSummaryAndTotal(
-  orderId: String,
-  orders: OrderService,
-  customers: CustomerService,
-  products: ProductService,
-  pricing: PricingService,
-): Pair<OrderSummary, Double> = coroutineScope {
-  val order = orders.getOrder(orderId)
-  val customer = async { customers.getCustomer(order.customerId) }
-  val lineItems = async {
-    val productValues = async {
-      products.getProducts(order.items.map { it.productId }.distinct())
-    }
-    val priceValues = async {
-      pricing.getPrices(order.items.map { it.sku }.distinct())
-    }
-    val byId = productValues.await()
-    val bySku = priceValues.await()
-    order.items.map { item ->
-      LineItemDetail(byId.getValue(item.productId), bySku.getValue(item.sku), item.quantity)
-    }
-  }
-  val summary = async { OrderSummary(order, customer.await(), lineItems.await()) }
-  val total = async { lineItems.await().sumOf { it.price.amount * it.quantity } }
-  summary.await() to total.await()
-}
-```
-
-There is one order fetch, one product fetch, and one pricing fetch. Sharing works because the enclosing function knows
-both consumers need `lineItems` and gives them the same Deferred. Extracting these branches into functions still works,
-provided you keep passing the shared work or its result where needed.
-
-With Mosaic, each consumer declares that dependency itself. `OrderSummaryTile` already composes `LineItemsTile`;
-`OrderTotalTile` does the same without receiving the summary's Deferred:
-
-<Code code={declaration(orderTotal)} lang="kotlin" title="OrderTotalTile.kt" />
-
-Compose both through one request Mosaic:
-
-```kotlin
-import org.buildmosaic.core.injection.Canvas
-import org.buildmosaic.core.injection.withMosaic
-import org.buildmosaic.library.OrderKey
-import org.buildmosaic.library.model.OrderSummary
-import org.buildmosaic.library.tile.OrderSummaryTile
-import org.buildmosaic.library.tile.OrderTotalTile
-
-suspend fun mosaicSummaryAndTotal(
-  applicationCanvas: Canvas,
-  orderId: String,
-): Pair<OrderSummary, Double> = applicationCanvas.withLayer {
-  instance(OrderKey, orderId)
-}.withMosaic {
-  val summary = composeAsync(OrderSummaryTile)
-  val total = composeAsync(OrderTotalTile)
-  summary.await() to total.await()
-}
-```
-
-Both versions return Jane Doe's summary and a total of `55.97` for `order-1`. The Mosaic version uses the same service
-bindings as the endpoint above. `LineItemsTile` runs once even though the two consumers ask for it separately. The
-request boundary only names the results it needs; it does not wire their shared dependencies.
-
-Plain coroutines are a good fit when the dependency wiring is small and stays local. Mosaic becomes useful when
-independently reusable response parts discover overlapping dependencies deeper in the graph. It supplies request-scoped
-identity and reuse on top of coroutines, rather than making the service calls faster. The
-[performance reference](/reference/performance/) describes its measured overhead.
-
-A backend-for-frontend (BFF) API is one example: separate page sections may need the same order, customer, or product
-data. Each section can compose its own dependencies while sharing work with the others in the request.
-
-Failure handling also needs a deliberate choice. A child failure normally cancels sibling work in `coroutineScope`;
-Mosaic supervises Tile producers and retains their outcomes. An exception that escapes the `withMosaic` block still ends
-the request and cancels unfinished work. See [concurrent work](/concepts/concurrency/) and
-[retained failures](/concepts/shared-work/#failures-are-retained-too) before adapting either version's recovery policy.
+Here, pricing, delivery, and recommendations each discover their need for the customer as they build their part of
+the page. With Mosaic they can all ask for `CustomerTile` directly, even if they live in different parts of the app.
+The page only names the results it wants. The request scope is what makes those separate calls share work.
 
 ## Run and check the result
 
-Follow the [framework example setup](/guides/frameworks/#run-an-example), start one application, then request:
+From the repo root, using JDK 21:
 
 ```bash
-curl http://localhost:8080/orders/order-1
+./gradlew -p examples :product-page-example:run
 ```
 
-The response contains `summary` and `logistics`. In the sample data, the summary contains Jane Doe's order for two
-Coffee Mugs and one Tea Kettle. Logistics contains the address and carrier quotes. This checks the composed response,
-not production network performance or the timing of individual branches.
+In another terminal:
 
-Test composition separately from HTTP. The
-[order-page tests](https://github.com/BuildMosaic/Mosaic/blob/main/examples/tile-library/src/test/kotlin/org/buildmosaic/library/tile/OrderPageTileTest.kt)
-replace summary and logistics Tiles with fixtures, verify the resulting page, and check a failed logistics dependency.
-Use the [testing guide](/guides/testing/) to add equivalent success and failure cases for your response.
+```bash
+curl 'http://localhost:8081/products/headphones-123?customer=member'
+```
+
+Look for the member price of $179.99, an availability estimate, reviews, and priced recommendation cards. With no
+query parameter, the same headphones cost $199.99. The flag picks a fixture; a real app would use the signed-in customer.
+
+The [HTTP tests](https://github.com/BuildMosaic/Mosaic/blob/main/examples/product-page-example/src/test/kotlin/org/buildmosaic/example/product/ProductPageTest.kt)
+include a case where the same item appears in multiple sections and its catalog and pricing lookups are shared.
+For testing a single piece of the composition, see the [testing guide](/guides/testing/).
