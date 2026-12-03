@@ -7,25 +7,29 @@ description: 'Compose independent backend work concurrently with Mosaic, share d
 
 ## Start branches before awaiting
 
-Using the shared order example's declarations:
+In the [product-page example](https://github.com/BuildMosaic/Mosaic/blob/main/examples/product-page/src/main/kotlin/org/buildmosaic/example/product/ProductPageTiles.kt), recommendations need the selected product and the customer’s postal code. The two lookups can start independently:
 
 ```kotlin
-val OrderPageTile by singleTile {
-  val summary = composeAsync(OrderSummaryTile)
-  val logistics = composeAsync(LogisticsTile)
-  OrderPage(summary.await(), logistics.await())
+val RecommendationIdsTile by singleTile {
+  val product = composeAsync(SelectedProductTile)
+  val customer = composeAsync(CustomerTile)
+  source<RecommendationService>().getRecommendations(
+    product = product.await(),
+    postalCode = customer.await().postalCode,
+  )
 }
 ```
 
-Both branches can progress concurrently. Waiting for summary before reading logistics does not prevent logistics from starting.
-
-This arrangement starts logistics only after summary finishes:
+Awaiting the product first doesn’t stop the customer lookup from running. With two sequential calls, the customer lookup starts only after the product lookup finishes:
 
 ```kotlin
-val OrderPageTile by singleTile {
-  val summary = compose(OrderSummaryTile)
-  val logistics = compose(LogisticsTile)
-  OrderPage(summary, logistics)
+val RecommendationIdsTile by singleTile {
+  val product = compose(SelectedProductTile)
+  val customer = compose(CustomerTile)
+  source<RecommendationService>().getRecommendations(
+    product = product,
+    postalCode = customer.postalCode,
+  )
 }
 ```
 
@@ -38,7 +42,7 @@ Two callers of the same Tile instance in one Mosaic receive the same in-flight w
 For a MultiTile, `composeAsync(tile, keys)` returns a **map of deferred values**, not a deferred map. Await individual entries as they are needed:
 
 ```kotlin
-val pending = composeAsync(ProductsByIdTile, productIds)
+val pending = composeAsync(ProductsTile, productIds)
 val product = pending.getValue(productId).await()
 ```
 

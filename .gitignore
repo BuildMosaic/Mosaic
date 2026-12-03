@@ -21,7 +21,7 @@ website/dist/
 website/.astro/
 website/public/brand/
 website/public/api/
-website/public/order-architecture.png
+website/public/product-page-architecture.svg
 website/.qa/
 .impeccable/review/
 .impeccable/critique/

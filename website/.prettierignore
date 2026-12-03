@@ -5,4 +5,4 @@ dist/
 .qa/
 public/brand/
 public/api/
-public/order-architecture.png
+public/product-page-architecture.svg

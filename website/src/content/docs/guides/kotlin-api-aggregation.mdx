@@ -18,9 +18,9 @@ A product-page endpoint needs product details, a price, availability, reviews, a
 from several services, and more than one branch needs the same customer. Mosaic lets each part of the response ask for
 its own dependencies while sharing repeated work within the request.
 
-[Run the product-page example](https://github.com/BuildMosaic/Mosaic/tree/main/examples/ktor-example) with Ktor
-and in-memory data. You don't need any external accounts. In an application, service methods can call your existing
-backend APIs. Mosaic handles composition; your clients still own HTTP requests, timeouts, and retries.
+[Run the product-page example](https://github.com/BuildMosaic/Mosaic/tree/main/examples/ktor-example) with Ktor and
+in-memory data. You don't need any external accounts. In an application, service methods can call your existing backend
+APIs. Mosaic handles composition; your clients still own HTTP requests, timeouts, and retries.
 
 If you are new to the library, complete the [Quick Start](/start/quick-start/) first. The snippets below use the
 product-page example's models, service bindings, and Tile declarations.

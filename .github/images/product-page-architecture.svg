@@ -1,0 +1,126 @@
+<svg width="540" height="376"
+ viewBox="0.00 0.00 540.00 376.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(18 358)">
+<polygon fill="#f7f9fc" stroke="transparent" points="-18,18 -18,-358 522,-358 522,18 -18,18"/>
+<g id="node1" class="node">
+<title>PricesTile</title>
+<path fill="#e5efff" stroke="#8aa1bc" stroke-width="1.2" d="M327.5,-112C327.5,-112 257.5,-112 257.5,-112 251.5,-112 245.5,-106 245.5,-100 245.5,-100 245.5,-88 245.5,-88 245.5,-82 251.5,-76 257.5,-76 257.5,-76 327.5,-76 327.5,-76 333.5,-76 339.5,-82 339.5,-88 339.5,-88 339.5,-100 339.5,-100 339.5,-106 333.5,-112 327.5,-112"/>
+<text text-anchor="middle" x="292.5" y="-90.6" font-family="monospace" font-size="13.00" fill="#101d33">PricesTile</text>
+</g>
+<g id="node5" class="node">
+<title>CustomerTile</title>
+<path fill="#ffd6b1" stroke="#c36923" stroke-width="1.2" d="M335,-36C335,-36 250,-36 250,-36 244,-36 238,-30 238,-24 238,-24 238,-12 238,-12 238,-6 244,0 250,0 250,0 335,0 335,0 341,0 347,-6 347,-12 347,-12 347,-24 347,-24 347,-30 341,-36 335,-36"/>
+<text text-anchor="middle" x="292.5" y="-14.6" font-family="monospace" font-size="13.00" fill="#101d33">CustomerTile</text>
+</g>
+<g id="edge2" class="edge">
+<title>PricesTile&#45;&gt;CustomerTile</title>
+<path fill="none" stroke="#aa4d14" stroke-width="1.8" d="M292.5,-75.84C292.5,-65.84 292.5,-53.11 292.5,-42.23"/>
+<polygon fill="#aa4d14" stroke="#aa4d14" stroke-width="1.8" points="294.6,-42.07 292.5,-36.07 290.4,-42.07 294.6,-42.07"/>
+</g>
+<g id="node2" class="node">
+<title>ProductOffersTile</title>
+<path fill="#e5efff" stroke="#8aa1bc" stroke-width="1.2" d="M336.5,-188C336.5,-188 214.5,-188 214.5,-188 208.5,-188 202.5,-182 202.5,-176 202.5,-176 202.5,-164 202.5,-164 202.5,-158 208.5,-152 214.5,-152 214.5,-152 336.5,-152 336.5,-152 342.5,-152 348.5,-158 348.5,-164 348.5,-164 348.5,-176 348.5,-176 348.5,-182 342.5,-188 336.5,-188"/>
+<text text-anchor="middle" x="275.5" y="-166.6" font-family="monospace" font-size="13.00" fill="#101d33">ProductOffersTile</text>
+</g>
+<g id="edge3" class="edge">
+<title>ProductOffersTile&#45;&gt;PricesTile</title>
+<path fill="none" stroke="#547195" stroke-width="1.15" d="M279.44,-151.84C281.76,-141.75 284.72,-128.87 287.23,-117.92"/>
+<polygon fill="#547195" stroke="#547195" stroke-width="1.15" points="289.28,-118.39 288.58,-112.07 285.19,-117.45 289.28,-118.39"/>
+</g>
+<g id="node3" class="node">
+<title>ProductsTile</title>
+<path fill="#e5efff" stroke="#8aa1bc" stroke-width="1.2" d="M167,-36C167,-36 82,-36 82,-36 76,-36 70,-30 70,-24 70,-24 70,-12 70,-12 70,-6 76,0 82,0 82,0 167,0 167,0 173,0 179,-6 179,-12 179,-12 179,-24 179,-24 179,-30 173,-36 167,-36"/>
+<text text-anchor="middle" x="124.5" y="-14.6" font-family="monospace" font-size="13.00" fill="#101d33">ProductsTile</text>
+</g>
+<g id="edge4" class="edge">
+<title>ProductOffersTile&#45;&gt;ProductsTile</title>
+<path fill="none" stroke="#547195" stroke-width="1.15" d="M258.18,-151.79C230.42,-124.21 176.03,-70.18 145.88,-40.24"/>
+<polygon fill="#547195" stroke="#547195" stroke-width="1.15" points="147.36,-38.74 141.62,-36.01 144.4,-41.72 147.36,-38.74"/>
+</g>
+<g id="node4" class="node">
+<title>AvailabilityTile</title>
+<path fill="#ffffff" stroke="#8aa1bc" stroke-width="1.2" d="M492,-188C492,-188 377,-188 377,-188 371,-188 365,-182 365,-176 365,-176 365,-164 365,-164 365,-158 371,-152 377,-152 377,-152 492,-152 492,-152 498,-152 504,-158 504,-164 504,-164 504,-176 504,-176 504,-182 498,-188 492,-188"/>
+<text text-anchor="middle" x="434.5" y="-166.6" font-family="monospace" font-size="13.00" fill="#101d33">AvailabilityTile</text>
+</g>
+<g id="edge1" class="edge">
+<title>AvailabilityTile&#45;&gt;CustomerTile</title>
+<path fill="none" stroke="#aa4d14" stroke-width="1.8" d="M418.54,-151.94C393.43,-125.09 347.5,-76 347.5,-76 347.5,-76 328.87,-56.69 313.3,-40.55"/>
+<polygon fill="#aa4d14" stroke="#aa4d14" stroke-width="1.8" points="314.68,-38.96 309,-36.1 311.66,-41.88 314.68,-38.96"/>
+</g>
+<g id="node6" class="node">
+<title>ProductPageTile</title>
+<path fill="#12305b" stroke="#12305b" stroke-width="1.2" d="M329,-340C329,-340 222,-340 222,-340 216,-340 210,-334 210,-328 210,-328 210,-316 210,-316 210,-310 216,-304 222,-304 222,-304 329,-304 329,-304 335,-304 341,-310 341,-316 341,-316 341,-328 341,-328 341,-334 335,-340 329,-340"/>
+<text text-anchor="middle" x="275.5" y="-318.6" font-family="monospace" font-size="13.00" fill="#ffffff">ProductPageTile</text>
+</g>
+<g id="edge6" class="edge">
+<title>ProductPageTile&#45;&gt;ProductOffersTile</title>
+<path fill="none" stroke="#547195" stroke-width="1.15" d="M275.5,-303.79C275.5,-276.78 275.5,-224.39 275.5,-194.11"/>
+<polygon fill="#547195" stroke="#547195" stroke-width="1.15" points="277.6,-194.01 275.5,-188.01 273.4,-194.01 277.6,-194.01"/>
+</g>
+<g id="edge5" class="edge">
+<title>ProductPageTile&#45;&gt;AvailabilityTile</title>
+<path fill="none" stroke="#547195" stroke-width="1.15" d="M285.04,-303.94C300.05,-277.09 327.5,-228 327.5,-228 327.5,-228 365.94,-207.52 396.75,-191.11"/>
+<polygon fill="#547195" stroke="#547195" stroke-width="1.15" points="398.09,-192.78 402.4,-188.1 396.11,-189.07 398.09,-192.78"/>
+</g>
+<g id="node8" class="node">
+<title>RecommendationsTile</title>
+<path fill="#ffffff" stroke="#8aa1bc" stroke-width="1.2" d="M238,-264C238,-264 101,-264 101,-264 95,-264 89,-258 89,-252 89,-252 89,-240 89,-240 89,-234 95,-228 101,-228 101,-228 238,-228 238,-228 244,-228 250,-234 250,-240 250,-240 250,-252 250,-252 250,-258 244,-264 238,-264"/>
+<text text-anchor="middle" x="169.5" y="-242.6" font-family="monospace" font-size="13.00" fill="#101d33">RecommendationsTile</text>
+</g>
+<g id="edge7" class="edge">
+<title>ProductPageTile&#45;&gt;RecommendationsTile</title>
+<path fill="none" stroke="#547195" stroke-width="1.15" d="M250.92,-303.84C235.4,-293 215.26,-278.95 198.9,-267.52"/>
+<polygon fill="#547195" stroke="#547195" stroke-width="1.15" points="200.07,-265.78 193.95,-264.07 197.67,-269.23 200.07,-265.78"/>
+</g>
+<g id="node9" class="node">
+<title>ReviewsTile</title>
+<path fill="#ffffff" stroke="#8aa1bc" stroke-width="1.2" d="M424,-264C424,-264 347,-264 347,-264 341,-264 335,-258 335,-252 335,-252 335,-240 335,-240 335,-234 341,-228 347,-228 347,-228 424,-228 424,-228 430,-228 436,-234 436,-240 436,-240 436,-252 436,-252 436,-258 430,-264 424,-264"/>
+<text text-anchor="middle" x="385.5" y="-242.6" font-family="monospace" font-size="13.00" fill="#101d33">ReviewsTile</text>
+</g>
+<g id="edge8" class="edge">
+<title>ProductPageTile&#45;&gt;ReviewsTile</title>
+<path fill="none" stroke="#547195" stroke-width="1.15" d="M301.01,-303.84C317.12,-293 338.01,-278.95 354.99,-267.52"/>
+<polygon fill="#547195" stroke="#547195" stroke-width="1.15" points="356.32,-269.16 360.13,-264.07 353.98,-265.68 356.32,-269.16"/>
+</g>
+<g id="node10" class="node">
+<title>SelectedProductTile</title>
+<path fill="#ffffff" stroke="#8aa1bc" stroke-width="1.2" d="M149,-112C149,-112 12,-112 12,-112 6,-112 0,-106 0,-100 0,-100 0,-88 0,-88 0,-82 6,-76 12,-76 12,-76 149,-76 149,-76 155,-76 161,-82 161,-88 161,-88 161,-100 161,-100 161,-106 155,-112 149,-112"/>
+<text text-anchor="middle" x="80.5" y="-90.6" font-family="monospace" font-size="13.00" fill="#101d33">SelectedProductTile</text>
+</g>
+<g id="edge9" class="edge">
+<title>ProductPageTile&#45;&gt;SelectedProductTile</title>
+<path fill="none" stroke="#547195" stroke-width="1.15" d="M217.26,-303.98C159.8,-287.18 80.5,-264 80.5,-264 80.5,-264 2.5,-188 2.5,-188 2.5,-188 2.5,-152 2.5,-152 2.5,-152 29.83,-132.03 52.14,-115.73"/>
+<polygon fill="#547195" stroke="#547195" stroke-width="1.15" points="53.49,-117.34 57.1,-112.1 51.01,-113.95 53.49,-117.34"/>
+</g>
+<g id="node7" class="node">
+<title>RecommendationIdsTile</title>
+<path fill="#ffffff" stroke="#8aa1bc" stroke-width="1.2" d="M174.5,-188C174.5,-188 22.5,-188 22.5,-188 16.5,-188 10.5,-182 10.5,-176 10.5,-176 10.5,-164 10.5,-164 10.5,-158 16.5,-152 22.5,-152 22.5,-152 174.5,-152 174.5,-152 180.5,-152 186.5,-158 186.5,-164 186.5,-164 186.5,-176 186.5,-176 186.5,-182 180.5,-188 174.5,-188"/>
+<text text-anchor="middle" x="98.5" y="-166.6" font-family="monospace" font-size="13.00" fill="#101d33">RecommendationIdsTile</text>
+</g>
+<g id="edge10" class="edge">
+<title>RecommendationIdsTile&#45;&gt;CustomerTile</title>
+<path fill="none" stroke="#aa4d14" stroke-width="1.8" d="M120.75,-151.79C156.57,-124.1 226.88,-69.74 265.5,-39.88"/>
+<polygon fill="#aa4d14" stroke="#aa4d14" stroke-width="1.8" points="267.04,-41.34 270.51,-36.01 264.47,-38.02 267.04,-41.34"/>
+</g>
+<g id="edge11" class="edge">
+<title>RecommendationIdsTile&#45;&gt;SelectedProductTile</title>
+<path fill="none" stroke="#547195" stroke-width="1.15" d="M94.33,-151.84C91.87,-141.75 88.74,-128.87 86.08,-117.92"/>
+<polygon fill="#547195" stroke="#547195" stroke-width="1.15" points="88.11,-117.4 84.65,-112.07 84.03,-118.4 88.11,-117.4"/>
+</g>
+<g id="edge12" class="edge">
+<title>RecommendationsTile&#45;&gt;ProductOffersTile</title>
+<path fill="none" stroke="#547195" stroke-width="1.15" d="M194.08,-227.84C209.6,-217 229.74,-202.95 246.1,-191.52"/>
+<polygon fill="#547195" stroke="#547195" stroke-width="1.15" points="247.33,-193.23 251.05,-188.07 244.93,-189.78 247.33,-193.23"/>
+</g>
+<g id="edge13" class="edge">
+<title>RecommendationsTile&#45;&gt;RecommendationIdsTile</title>
+<path fill="none" stroke="#547195" stroke-width="1.15" d="M153.03,-227.84C142.91,-217.28 129.85,-203.67 119.05,-192.42"/>
+<polygon fill="#547195" stroke="#547195" stroke-width="1.15" points="120.55,-190.95 114.88,-188.07 117.52,-193.85 120.55,-190.95"/>
+</g>
+<g id="edge14" class="edge">
+<title>SelectedProductTile&#45;&gt;ProductsTile</title>
+<path fill="none" stroke="#547195" stroke-width="1.15" d="M90.71,-75.84C96.81,-65.56 104.65,-52.39 111.23,-41.32"/>
+<polygon fill="#547195" stroke="#547195" stroke-width="1.15" points="113.09,-42.3 114.35,-36.07 109.48,-40.15 113.09,-42.3"/>
+</g>
+</g>
+</svg>

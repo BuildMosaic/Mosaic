@@ -14,8 +14,8 @@ All three keyed factories return a MultiTile. Callers use the same [composition 
 ## Use a bulk service
 
 ```kotlin
-val ProductsByIdTile by multiTile<String, Product> { ids ->
-  source<ProductService>().getProducts(ids.toList())
+val ProductsTile by multiTile<String, Product?> { ids ->
+  source<CatalogService>().getProducts(ids)
 }
 ```
 
@@ -24,8 +24,8 @@ The fetch block returns a map. Present entries succeed, including `null` when th
 ## Fetch individual keys
 
 ```kotlin
-val ProductsByIdTile by perKeyTile<String, Product> { id ->
-  source<ProductService>().getProducts(listOf(id)).getValue(id)
+val ProductsTile by perKeyTile<String, Product?> { id ->
+  source<CatalogService>().getProducts(setOf(id)).getValue(id)
 }
 ```
 
@@ -34,14 +34,14 @@ Distinct keys fetch concurrently and settle independently. One key failure does 
 ## Limit batch size
 
 ```kotlin
-val ProductsByIdTile by chunkedMultiTile<String, Product>(50) { ids ->
-  source<ProductService>().getProducts(ids)
+val ProductsTile by chunkedMultiTile<String, Product?>(50) { ids ->
+  source<CatalogService>().getProducts(ids.toSet())
 }
 ```
 
 Chunks run concurrently and settle independently. A thrown chunk fails only its unfinished keys; a partial chunk map retains present values and fails omitted keys. Successful chunks remain cached. A batch size limits keys **per request**, not request rate or concurrent requests. Apply backend concurrency limits in the service boundary if needed.
 
-These snippets use `org.buildmosaic.core.*` and the shared order example's product model/service. Each is an alternative declaration, not three declarations to put in one scope.
+These snippets use `org.buildmosaic.core.*` and the [product-page example’s catalog service](https://github.com/BuildMosaic/Mosaic/tree/main/examples/product-page). Each is an alternative declaration, not three declarations to put in one scope.
 
 ## Separate reuse from batch shape
 
@@ -53,26 +53,26 @@ Choose a strategy based on your backend API. Do not make response logic depend o
 
 For request-scoped keyed lookups, think of a MultiTile as a reusable loader declaration and the Mosaic as the owner of this request's cache. Reuse that declaration across callers rather than constructing a loader for each branch.
 
-Using the order example's `ProductsByIdTile` and an application Canvas that binds `ProductService`:
+Using `ProductsTile` and the product-page example’s application Canvas:
 
 ```kotlin
 import org.buildmosaic.core.injection.withMosaic
-import org.buildmosaic.library.tile.ProductsByIdTile
+import org.buildmosaic.example.product.ProductsTile
 
 // Inside a suspending request handler:
 applicationCanvas.withMosaic {
-  val cart = composeAsync(ProductsByIdTile, listOf("product-1"))
-  val recommendationIds = listOf("product-2", "product-1", "product-2")
-  val recommendations = composeAsync(ProductsByIdTile, recommendationIds)
+  val selected = composeAsync(ProductsTile, listOf("headphones-123"))
+  val recommendationIds = listOf("case-456", "headphones-123", "case-456")
+  val recommendations = composeAsync(ProductsTile, recommendationIds)
 
-  println(cart.getValue("product-1").await().name) // Coffee Mug
-  val names = recommendationIds.map { recommendations.getValue(it).await().name }
-  println(names) // [Tea Kettle, Coffee Mug, Tea Kettle]
+  println(selected.getValue("headphones-123").await()?.name) // Wireless Headphones
+  val names = recommendationIds.map { recommendations.getValue(it).await()?.name }
+  println(names) // [Travel Case, Wireless Headphones, Travel Case]
 }
 ```
 
 Iterating `recommendationIds` preserves the response's order and repeated entries; the result map has one entry per distinct key.
 
-`composeAsync` schedules work without an explicit dispatch step. With [opportunistic batching](#separate-reuse-from-batch-shape), these calls may form one or two batches depending on timing, but `ProductsByIdTile` includes each key in at most one batch within this Mosaic. A new `withMosaic` invocation starts with a fresh cache.
+`composeAsync` schedules work without an explicit dispatch step. With [opportunistic batching](#separate-reuse-from-batch-shape), these calls may form one or two batches depending on timing, but `ProductsTile` includes each key in at most one batch within this Mosaic. A new `withMosaic` invocation starts with a fresh cache.
 
 Use the [MultiTile reference](/concepts/multitile/) for missing keys, retained failures, and cancellation semantics.

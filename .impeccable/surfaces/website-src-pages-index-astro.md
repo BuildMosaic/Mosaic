@@ -27,9 +27,9 @@ share a producer; extend to keyed work, static architecture, traces and tests;
 inspect measured cost; bring an HTTP framework; start building.
 
 FIRST VIEWPORT: A compact wide headline above two unequal columns: direct product
-explanation and actions on the left, real highlighted order-page Kotlin on the
+explanation and actions on the left, real highlighted product-page Kotlin on the
 right. A dependency figure joins the code below, showing three consumers of one
-OrderTile. At 390px, headline/actions lead, then the code and figure stack at a
+CustomerTile. At 390px, headline/actions lead, then the code and figure stack at a
 readable scale. No interactive animation is required to understand it.
 
 FORM: Code-and-composition narrative inside the canonical brand.

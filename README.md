@@ -224,9 +224,9 @@ can turn it into documentation—there's no separate graph to keep in sync by ha
 ./gradlew mosaicGraph
 ```
 
-<img src=".github/images/order-architecture.png" width="660" alt="OrderPageTile composes summary and logistics. The summary reaches customer, order, line items, products, and pricing; three branches share OrderTile.">
+<img src=".github/images/product-page-architecture.svg" width="660" alt="The product page composes independent Tiles for product details, offers, availability, reviews, and recommendations. Three paths reach CustomerTile.">
 
-*A separate order example, derived from `mosaicGraph` output.*
+*Product-page Tile dependencies, distilled from `mosaicGraph` output.*
 
 Open `build/reports/mosaic-analysis/graph.md` for the full Markdown and Mermaid
 graph, including what each Tile needs from Canvas and where it's bound. The plugin
