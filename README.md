@@ -14,10 +14,9 @@
 
 **[Get started at BuildMosaic.org](https://BuildMosaic.org/start/quick-start/) · [Documentation](https://BuildMosaic.org/start/overview/) · [Kotlin API](https://BuildMosaic.org/api/)**
 
-Mosaic is a Kotlin library for building backends one response at a time. A **Tile** is a
-reusable piece of work that can read request or application data and compose other
-Tiles. Mosaic's dynamic DAG scheduler uses Kotlin coroutines to execute that work
-as its dependencies are discovered, sharing repeated work within each request.
+Mosaic is a Kotlin library for composing backend responses. Start with what your
+endpoint returns, then define how to get each piece. Mosaic runs independent
+work concurrently and reuses results across the response.
 
 Find the latest stable Runtime and Analysis versions in the
 [release reference](https://BuildMosaic.org/reference/releases/). For upgrades from
