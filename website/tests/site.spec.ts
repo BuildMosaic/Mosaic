@@ -257,7 +257,7 @@ test('homepage navigation, theme persistence, skip link, code copy, and anchor',
   await page.goto('/');
   await expect(page.getByRole('link', { name: 'Run the product-page example' })).toHaveAttribute(
     'href',
-    'https://github.com/BuildMosaic/Mosaic/tree/main/examples/product-page-example',
+    'https://github.com/BuildMosaic/Mosaic/tree/main/examples/ktor-example',
   );
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();

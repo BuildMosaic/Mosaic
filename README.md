@@ -18,7 +18,7 @@ Mosaic is a Kotlin library for composing backend responses. Start with what your
 endpoint returns, then define how to get each piece. Mosaic runs independent
 work concurrently and reuses results across the response.
 
-[Run the product-page example](examples/product-page-example) with Ktor and local demo data.
+[Run the product-page example](examples/ktor-example) with Ktor and local demo data.
 
 ## 🚀 **Why Mosaic?**
 
@@ -188,7 +188,7 @@ serialization, and server lifecycle. The same product-page composition runs behi
 example applications:
 
 - **[Spring Boot](examples/spring-example)** — Controllers and application Canvas configuration
-- **[Ktor](examples/product-page-example)** — Coroutine route handlers
+- **[Ktor](examples/ktor-example)** — Coroutine route handlers
 - **[Micronaut](examples/micronaut-example)** — Controllers and dependency injection
 
 [Run an example →](https://BuildMosaic.org/guides/frameworks/)
@@ -212,7 +212,7 @@ fun `offers join products and prices by key`() = runTest {
 
 Products, prices, and expected offers are fixture values; the real
 `ProductOffersTile` joins them by product ID. See the
-[example tests](examples/product-page-example/src/test/kotlin/org/buildmosaic/example/product/ProductTileTest.kt)
+[example tests](examples/ktor-example/src/test/kotlin/org/buildmosaic/example/product/ProductTileTest.kt)
 and the [testing guide](https://BuildMosaic.org/guides/testing/).
 
 ## 🗺️ **Your Code, Your Architecture**

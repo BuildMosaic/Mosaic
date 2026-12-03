@@ -16,13 +16,23 @@ Choose a Kotlin version supported by your Runtime release; see [compatibility](h
 
 ## Compose a response
 
-Using the [shared order example](https://github.com/BuildMosaic/Mosaic/tree/runtime-1.0.0/examples/tile-library):
+Using the [product-page composition](../examples/product-page/src/main/kotlin/org/buildmosaic/example/product/ProductPageTiles.kt):
 
 ```kotlin
-val OrderPageTile by singleTile {
-  val summary = composeAsync(OrderSummaryTile)
-  val logistics = composeAsync(LogisticsTile)
-  OrderPage(summary.await(), logistics.await())
+val ProductPageTile by singleTile {
+  val product = composeAsync(SelectedProductTile)
+  val offer = composeAsync(ProductOffersTile, source(ProductId))
+  val availability = composeAsync(AvailabilityTile)
+  val reviews = composeAsync(ReviewsTile)
+  val recommendations = composeAsync(RecommendationsTile)
+
+  ProductPage(
+    product = product.await(),
+    price = offer.await().price,
+    availability = availability.await(),
+    reviews = reviews.await(),
+    recommendations = recommendations.await(),
+  )
 }
 ```
 
@@ -31,8 +41,8 @@ Use the scoped entry point once per request:
 ```kotlin
 import org.buildmosaic.core.injection.withMosaic
 
-suspend fun handle(canvas: Canvas): OrderPage =
-  canvas.withMosaic { compose(OrderPageTile) }
+suspend fun handle(canvas: Canvas): ProductPage =
+  canvas.withMosaic { compose(ProductPageTile) }
 ```
 
 Libraries can accept `Mosaic` directly: `canvas.withMosaic { handler(this) }`.

@@ -20,4 +20,4 @@ include("micronaut-example")
 includeBuild("..")
 
 include("product-page")
-include("product-page-example")
+include("ktor-example")

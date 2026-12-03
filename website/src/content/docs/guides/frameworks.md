@@ -11,11 +11,11 @@ For a walkthrough of the shared service graph, see [combine multiple backend API
 
 Clone [BuildMosaic/Mosaic](https://github.com/BuildMosaic/Mosaic), use JDK 21, and choose one command from the repository root:
 
-| Example                                                                                 | Command                                           | Port   |
-| --------------------------------------------------------------------------------------- | ------------------------------------------------- | ------ |
-| [Spring Boot](https://github.com/BuildMosaic/Mosaic/tree/main/examples/spring-example)  | `./gradlew -p examples :spring-example:run`       | `8080` |
-| [Ktor](https://github.com/BuildMosaic/Mosaic/tree/main/examples/product-page-example)   | `./gradlew -p examples :product-page-example:run` | `8081` |
-| [Micronaut](https://github.com/BuildMosaic/Mosaic/tree/main/examples/micronaut-example) | `./gradlew -p examples :micronaut-example:run`    | `8082` |
+| Example                                                                                 | Command                                        | Port   |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------- | ------ |
+| [Spring Boot](https://github.com/BuildMosaic/Mosaic/tree/main/examples/spring-example)  | `./gradlew -p examples :spring-example:run`    | `8080` |
+| [Ktor](https://github.com/BuildMosaic/Mosaic/tree/main/examples/ktor-example)           | `./gradlew -p examples :ktor-example:run`      | `8081` |
+| [Micronaut](https://github.com/BuildMosaic/Mosaic/tree/main/examples/micronaut-example) | `./gradlew -p examples :micronaut-example:run` | `8082` |
 
 For Ktor, run:
 
