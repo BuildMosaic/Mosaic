@@ -116,9 +116,7 @@ for (const width of [1440, 1920, 1280, 820, 390, 430]) {
           if (width <= 600) {
             await expect(graph).not.toBeVisible();
             await expect(mobileGraph).toBeVisible();
-            await expect(mobileGraph.locator('[data-tile="ProductOffersTile"] span')).toHaveText(
-              'Shared by price and cards',
-            );
+            await expect(mobileGraph.locator('[data-tile="CustomerTile"]')).toBeVisible();
           } else {
             await expect(graph).toBeVisible();
             await expect(mobileGraph).not.toBeVisible();
@@ -164,7 +162,7 @@ for (const width of [320, 390, 430, 600]) {
         return orphans;
       });
       expect(orphanText).toEqual([]);
-      const tiles = ['ProductPageTile', 'RecommendationsTile', 'ProductOffersTile', 'ProductsTile', 'PricesTile'];
+      const tiles = ['Pricing', 'Delivery', 'Recommendations', 'CustomerTile'];
       const nodes = graph.locator('.mobile-graph-node');
       await expect(nodes).toHaveCount(tiles.length);
       for (const tile of tiles) {
@@ -174,9 +172,7 @@ for (const width of [320, 390, 430, 600]) {
         await expect(node).toBeVisible();
         await expect(graph).toHaveAccessibleName(new RegExp(tile));
       }
-      const shared = graph.locator('[data-tile="ProductOffersTile"]');
-      await expect(shared.locator('span')).toHaveText('Shared by price and cards');
-      await expect(graph).toHaveAccessibleName(/same product ID appears in both branches/);
+      await expect(graph).toHaveAccessibleName(/share one customer lookup/);
       const geometry = await graph.evaluate((el) => {
         const box = (node: Element) => {
           const { left, right, top, bottom } = node.getBoundingClientRect();
@@ -246,13 +242,7 @@ for (const width of [320, 390, 430, 600]) {
         }),
       );
       expect(edges.map(({ edge }) => edge).sort()).toEqual(
-        [
-          'ProductPageTile → RecommendationsTile',
-          'ProductPageTile → ProductOffersTile',
-          'RecommendationsTile → ProductOffersTile',
-          'ProductOffersTile → ProductsTile',
-          'ProductOffersTile → PricesTile',
-        ].sort(),
+        ['Pricing → CustomerTile', 'Delivery → CustomerTile', 'Recommendations → CustomerTile'].sort(),
       );
       for (const edge of edges) {
         expect(edge.anchored, edge.edge).toBe(true);
@@ -265,6 +255,10 @@ for (const width of [320, 390, 430, 600]) {
 test('homepage navigation, theme persistence, skip link, code copy, and anchor', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');
+  await expect(page.getByRole('link', { name: 'Run the product-page example' })).toHaveAttribute(
+    'href',
+    'https://github.com/BuildMosaic/Mosaic/tree/main/examples/product-page-example',
+  );
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
   await page.keyboard.press('Enter');

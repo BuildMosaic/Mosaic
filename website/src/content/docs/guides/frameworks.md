@@ -3,7 +3,7 @@ title: 'Use Mosaic with Spring Boot, Ktor and Micronaut'
 description: 'Run a Kotlin response composition behind Spring Boot, Ktor, or Micronaut while your framework owns routing and HTTP concerns.'
 ---
 
-Mosaic composes application logic; your HTTP framework owns routing, serialization, status codes, and server lifecycle. The repository has runnable Spring Boot, Ktor, and Micronaut applications using the same product-page composition and fixtures.
+Keep Spring Boot, Ktor, Micronaut, or the HTTP framework you already use. Your framework still handles routing, JSON, and status codes; Mosaic builds the response. The three runnable apps use the same product-page code and local demo data.
 
 For a walkthrough of the shared service graph, see [combine multiple backend API calls in Kotlin](/guides/kotlin-api-aggregation/).
 

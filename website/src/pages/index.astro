@@ -89,6 +89,11 @@ const description =
                 GitHub
               </a>
             </div>
+            <p>
+              <a class="text-link" href="https://github.com/BuildMosaic/Mosaic/tree/main/examples/product-page-example">
+                Run the product-page example <Arrow external />
+              </a>
+            </p>
             <a class="release-link" href="/reference/releases/">
               Runtime {runtimeVersion} <span>· Apache 2.0</span>
             </a>
@@ -145,10 +150,9 @@ const description =
               <span>Execute once.</span>
             </h2>
             <p>
-              The main price and recommendation cards both need product offers. If a product appears in both branches,
-              they share the lookup and its result.
+              Pricing needs to know whether the shopper is a member. Delivery and recommendations need their postal
+              code. Each asks for the customer, but Mosaic fetches it only once per request.
             </p>
-            <p>Pricing, delivery, and recommendations also share the same customer lookup in every request.</p>
             <a class="text-link" href="/concepts/shared-work/">
               Shared work and cache identity <Arrow />
             </a>
@@ -157,20 +161,21 @@ const description =
             <div
               class="shared-flow"
               role="img"
-              aria-label="ProductPageTile and RecommendationsTile both use ProductOffersTile. Matching product IDs share its work within one Mosaic."
+              aria-label="Pricing, delivery, and recommendations share one customer lookup through CustomerTile."
             >
               <div class="shared-callers">
-                <code>ProductPageTile</code>
-                <code>RecommendationsTile</code>
+                <span>Pricing</span>
+                <span>Delivery</span>
+                <span>Recommendations</span>
               </div>
               <div class="convergence" aria-hidden="true"></div>
               <div class="shared-producer">
-                <code>ProductOffersTile</code>
-                <span>One execution per matching ID</span>
+                <code>CustomerTile</code>
+                <span>One customer lookup</span>
               </div>
             </div>
-            <Code code={example('RecommendationsTile')} lang="kotlin" title="ProductPageTiles.kt" />
-            <p class="figure-note">Same Mosaic, Tile, and product ID. A new request starts fresh.</p>
+            <Code code={example('CustomerTile')} lang="kotlin" title="ProductPageTiles.kt" />
+            <p class="figure-note">A branch can join a lookup already in progress or reuse its completed result.</p>
           </div>
         </div>
       </section>

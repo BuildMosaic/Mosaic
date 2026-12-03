@@ -93,11 +93,12 @@ work within this Mosaic.
 
 At the request boundary, add input to your application Canvas, use `withMosaic` for one request Mosaic, and compose the
 response Tile from your suspending handler. Routing and HTTP errors remain in your framework.
-[Run the Spring Boot, Ktor, or Micronaut product-page example](/guides/frameworks/) to see a deeper graph in an
-application.
 
 Request layers that only bind values need no explicit close. If a Canvas creates resources, give it an explicit
 [owner and close scope](/guides/resources/).
 
 Continue with [Tiles and composition](/concepts/tiles/), or [test response logic](/guides/testing/) by replacing
 dependency Tiles.
+
+[Run the product-page example](https://github.com/BuildMosaic/Mosaic/tree/main/examples/product-page-example) to see
+this pattern in a Ktor application, or [run it with Spring Boot or Micronaut](/guides/frameworks/).

@@ -1,11 +1,11 @@
+---
+const description = 'Pricing, Delivery, and Recommendations all share one customer lookup through CustomerTile.';
+---
+
 <figure class="composition-figure">
-  <svg viewBox="0 0 620 290" role="img" aria-labelledby="composition-title composition-desc">
-    <title id="composition-title">A product response, composed from shared work</title>
-    <desc id="composition-desc">
-      ProductPageTile composes RecommendationsTile and ProductOffersTile. RecommendationsTile also composes
-      ProductOffersTile. If the same product ID appears in both branches, they share offer work within one Mosaic.
-      ProductOffersTile composes ProductsTile and PricesTile. Arrows point to selected dependencies.
-    </desc>
+  <svg viewBox="0 0 620 166" role="img" aria-labelledby="composition-title" aria-describedby="composition-desc">
+    <title id="composition-title">Three branches share one customer lookup</title>
+    <desc id="composition-desc">{description}</desc>
     <defs>
       <marker id="dependency-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
         <path d="M0 0 L8 4 L0 8" fill="var(--m-blue)"></path>
@@ -13,61 +13,46 @@
     </defs>
 
     <g class="graph-edges" fill="none" stroke-width="2" marker-end="url(#dependency-arrow)">
-      <path data-source="ProductPageTile" data-target="RecommendationsTile" d="M265 44 L265 62 L175 62 L175 82"></path>
-      <path data-source="ProductPageTile" data-target="ProductOffersTile" d="M355 44 L355 156"></path>
-      <path
-        data-source="RecommendationsTile"
-        data-target="ProductOffersTile"
-        d="M235 118 L235 139 L270 139 L270 156"
-      ></path>
-      <path data-source="ProductOffersTile" data-target="ProductsTile" d="M265 192 L265 219 L210 219 L210 244"></path>
-      <path data-source="ProductOffersTile" data-target="PricesTile" d="M355 192 L355 219 L410 219 L410 244"></path>
+      <path data-source="Pricing" data-target="CustomerTile" d="M115 44 L115 82 L238 82 L238 110"></path>
+      <path data-source="Delivery" data-target="CustomerTile" d="M310 44 L310 110"></path>
+      <path data-source="Recommendations" data-target="CustomerTile" d="M505 44 L505 82 L382 82 L382 110"></path>
     </g>
-    <g class="graph-node" data-tile="ProductPageTile">
-      <rect x="225" y="8" width="170" height="36"></rect>
+    <g class="graph-node" data-tile="Pricing">
+      <rect x="43" y="8" width="144" height="36"></rect>
+      <text x="115" y="31">
+        Pricing
+      </text>
+    </g>
+    <g class="graph-node" data-tile="Delivery">
+      <rect x="238" y="8" width="144" height="36"></rect>
       <text x="310" y="31">
-        ProductPageTile
+        Delivery
       </text>
     </g>
-    <g class="graph-node" data-tile="RecommendationsTile">
-      <rect x="70" y="82" width="210" height="36"></rect>
-      <text x="175" y="105">
-        RecommendationsTile
+    <g class="graph-node" data-tile="Recommendations">
+      <rect x="415" y="8" width="180" height="36"></rect>
+      <text x="505" y="31">
+        Recommendations
       </text>
     </g>
-    <g class="graph-node graph-shared" data-tile="ProductOffersTile">
-      <rect x="211" y="156" width="198" height="36"></rect>
-      <text x="310" y="179">
-        ProductOffersTile
-      </text>
-    </g>
-    <g class="graph-node" data-tile="ProductsTile">
-      <rect x="137" y="244" width="146" height="36"></rect>
-      <text x="210" y="267">
-        ProductsTile
-      </text>
-    </g>
-    <g class="graph-node" data-tile="PricesTile">
-      <rect x="337" y="244" width="146" height="36"></rect>
-      <text x="410" y="267">
-        PricesTile
+    <g class="graph-node graph-shared" data-tile="CustomerTile">
+      <rect x="204" y="110" width="212" height="36"></rect>
+      <text x="310" y="133">
+        CustomerTile
       </text>
     </g>
   </svg>
-  <div
-    class="mobile-composition"
-    role="img"
-    aria-label="ProductPageTile composes RecommendationsTile and ProductOffersTile. RecommendationsTile also composes ProductOffersTile. If the same product ID appears in both branches, they share offer work within one Mosaic. ProductOffersTile composes ProductsTile and PricesTile. Arrows point to selected dependencies."
-  >
-    <div class="mobile-graph-node mobile-page" data-tile="ProductPageTile">
-      <code>ProductPageTile</code>
+  <div class="mobile-composition" role="img" aria-label={description}>
+    <div class="mobile-graph-node mobile-pricing" data-tile="Pricing">
+      <code>Pricing</code>
     </div>
-    <svg
-      class="mobile-graph-edges mobile-page-edges"
-      viewBox="0 0 400 40"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
+    <div class="mobile-graph-node mobile-delivery" data-tile="Delivery">
+      <code>Delivery</code>
+    </div>
+    <div class="mobile-graph-node mobile-recommendations" data-tile="Recommendations">
+      <code>Recommendations</code>
+    </div>
+    <svg class="mobile-graph-edges" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <marker
           id="mobile-dependency-arrow"
@@ -82,47 +67,13 @@
           <path d="M0 0 L8 4 L0 8" fill="var(--m-blue)"></path>
         </marker>
       </defs>
-
-      <path data-source="ProductPageTile" data-target="RecommendationsTile" d="M167 0 V20 H150 V40"></path>
+      <path data-source="Pricing" data-target="CustomerTile" d="M50 0 V20 H85 V40"></path>
+      <path data-source="Delivery" data-target="CustomerTile" d="M150 0 V40"></path>
+      <path data-source="Recommendations" data-target="CustomerTile" d="M300 0 V20 H270 V40"></path>
     </svg>
-    <div class="mobile-graph-node mobile-recommendations" data-tile="RecommendationsTile">
-      <code>RecommendationsTile</code>
-    </div>
-    <svg
-      class="mobile-graph-edges mobile-direct-edge"
-      viewBox="0 0 400 100"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      <path data-source="ProductPageTile" data-target="ProductOffersTile" d="M250 0 V8 H284 V92 H250 V100"></path>
-    </svg>
-    <svg
-      class="mobile-graph-edges mobile-recommendations-edges"
-      viewBox="0 0 400 48"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      <path data-source="RecommendationsTile" data-target="ProductOffersTile" d="M150 0 V24 H170 V48"></path>
-    </svg>
-    <div class="mobile-graph-node mobile-shared" data-tile="ProductOffersTile">
-      <code>ProductOffersTile</code>
-      <span>Shared by price and cards</span>
-    </div>
-    <svg
-      class="mobile-graph-edges mobile-shared-edges"
-      viewBox="0 0 400 40"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      <path data-source="ProductOffersTile" data-target="ProductsTile" d="M170 0 V20 H100 V40"></path>
-      <path data-source="ProductOffersTile" data-target="PricesTile" d="M230 0 V20 H300 V40"></path>
-    </svg>
-    <div class="mobile-graph-node mobile-products" data-tile="ProductsTile">
-      <code>ProductsTile</code>
-    </div>
-    <div class="mobile-graph-node mobile-prices" data-tile="PricesTile">
-      <code>PricesTile</code>
+    <div class="mobile-graph-node mobile-shared" data-tile="CustomerTile">
+      <code>CustomerTile</code>
     </div>
   </div>
-  <figcaption>Two branches use the same offer lookup. Matching IDs reuse work.</figcaption>
+  <figcaption>Three branches, one customer lookup per request.</figcaption>
 </figure>

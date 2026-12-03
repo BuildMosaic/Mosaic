@@ -18,6 +18,8 @@ Mosaic is a Kotlin library for composing backend responses. Start with what your
 endpoint returns, then define how to get each piece. Mosaic runs independent
 work concurrently and reuses results across the response.
 
+[Run the product-page example](examples/product-page-example) with Ktor and local demo data.
+
 ## 🚀 **Why Mosaic?**
 
 - **🎯 Response first** — Start with what your endpoint returns.
@@ -76,8 +78,7 @@ val RecommendationIdsTile by singleTile {
 ```
 
 The page Tile doesn't have to know how those IDs are found.
-[Run the complete product-page example](examples/product-page-example) or
-[follow the API aggregation guide](https://BuildMosaic.org/guides/kotlin-api-aggregation/).
+[Follow the API aggregation guide](https://BuildMosaic.org/guides/kotlin-api-aggregation/).
 
 ## ⚡ **Ask Twice. Share the Work.**
 

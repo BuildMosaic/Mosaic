@@ -1,9 +1,13 @@
 ---
 title: 'What is Mosaic?'
-description: 'Compose backend application logic from reusable Kotlin Tiles.'
+description: 'Build a product-page response from several backend services, run independent lookups concurrently, and fetch shared data once per request.'
 ---
 
-A product-page endpoint needs product details, a price, availability, reviews, and recommendations. Mosaic is a Kotlin library that helps you assemble that response: independent lookups can run in parallel, and sections that need the same data can share the result. Your HTTP framework still handles routing and serialization. The same example runs in [Spring Boot, Ktor, and Micronaut](/guides/frameworks/).
+To build a product-page response, pricing needs to know whether the shopper is a member. Delivery and recommendations need their postal code. With Mosaic, each part can ask for the customer and share one lookup per request. Meanwhile, the reviews can load on their own.
+
+[Run the product-page example](https://github.com/BuildMosaic/Mosaic/tree/main/examples/product-page-example) to see the headphones price change from **$199.99 for a guest** to **$179.99 for a member**. In the demo, `?customer=member` selects the member fixture. You can also run the same example in [Spring Boot or Micronaut](/guides/frameworks/).
+
+Here is the Kotlin that puts the response together. Each Tile handles one part of it:
 
 ```kotlin
 val ProductPageTile by singleTile {
@@ -22,10 +26,6 @@ val ProductPageTile by singleTile {
   )
 }
 ```
-
-In the [product-page example](https://github.com/BuildMosaic/Mosaic/tree/main/examples/product-page-example), reviews and the other sections can start before their results are needed. Each branch asks for its own dependencies. For example, pricing and delivery share the customer lookup within one request.
-
-A **Tile** is a reusable piece of suspending work. It can read dependencies and compose other Tiles. A **Mosaic** executes those Tiles, sharing repeated work within that instance. A **Canvas** supplies application services and request input. A **MultiTile** does keyed work with reuse and opportunistic batching.
 
 Learn how [Tiles form a dynamic dependency graph](/concepts/tiles/#compose-a-dynamic-dependency-graph) as the response is composed.
 
