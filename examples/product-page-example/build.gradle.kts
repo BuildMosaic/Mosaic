@@ -1,6 +1,5 @@
 plugins {
   kotlin("jvm")
-  kotlin("plugin.serialization") version "2.4.21"
   application
 }
 
@@ -8,6 +7,7 @@ val mosaicVersion = rootProject.extra["mosaicVersion"] as String
 val ktorVersion = "2.3.12"
 
 dependencies {
+  implementation(project(":product-page"))
   implementation("org.buildmosaic:mosaic-core:$mosaicVersion")
   implementation("io.ktor:ktor-server-netty:$ktorVersion")
   implementation(libs.kotlinx.serialization.json)

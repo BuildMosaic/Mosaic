@@ -14,14 +14,11 @@
 
 **[Get started at BuildMosaic.org](https://BuildMosaic.org/start/quick-start/) · [Documentation](https://BuildMosaic.org/start/overview/) · [Kotlin API](https://BuildMosaic.org/api/)**
 
-Mosaic is a Kotlin library for building backends one response at a time. A **Tile** is a
-reusable piece of work that can read request or application data and compose other
-Tiles. Mosaic's dynamic DAG scheduler uses Kotlin coroutines to execute that work
-as its dependencies are discovered, sharing repeated work within each request.
+Mosaic is a Kotlin library for composing backend responses. Start with what your
+endpoint returns, then define how to get each piece. Mosaic runs independent
+work concurrently and reuses results across the response.
 
-Find the latest stable Runtime and Analysis versions in the
-[release reference](https://BuildMosaic.org/reference/releases/). For upgrades from
-0.7.0, read the [Runtime migration notes](docs/releases/runtime-1.0.0.md).
+[Run the product-page example](examples/product-page-example) with Ktor and local demo data.
 
 ## 🚀 **Why Mosaic?**
 
@@ -30,72 +27,98 @@ Find the latest stable Runtime and Analysis versions in the
 - **⚡ Shared work** — Independent branches can reuse the same result.
 - **🗺️ Architecture you can see** — Turn composition code into dependency diagrams.
 
+## ⚙️ How does it work?
+
+Mosaic is a dynamic [directed acyclic graph (DAG)](https://en.wikipedia.org/wiki/Directed_acyclic_graph) scheduler. Write Kotlin the way you normally would. Mosaic builds the graph as your code runs, uses Kotlin coroutines to parallelize it, and keeps you from doing the same work or making the same network call twice.
+
+## ✨ How is it different?
+
+Mosaic is opinionated. Not about your business logic or what libraries you use. But about how all that code fits together. Mosaic makes the boring decisions for you so you can get on with writing the code your business actually needs. No need for a certification just to set it all up.
+
+You still get dependency injection and small pieces you can test on their own. But when you want to see how a response comes together, you can follow the Kotlin code instead of tracing which beans got wired together. Your IDE can jump to the next piece, and the compiler checks that the types fit.
+
 ## 🎯 **Start with the Response**
 
-An order page needs a summary and shipping details. That's also how you write it:
+An online store's product page needs product details, a price, availability,
+reviews, and recommendations. Start with the shape of the response:
 
 ```kotlin
-val OrderPageTile by singleTile {
-  val summary = composeAsync(OrderSummaryTile)
-  val logistics = composeAsync(LogisticsTile)
+val ProductPageTile by singleTile {
+  val product = composeAsync(SelectedProductTile)
+  val offer = composeAsync(ProductOffersTile, source(ProductId))
+  val availability = composeAsync(AvailabilityTile)
+  val reviews = composeAsync(ReviewsTile)
+  val recommendations = composeAsync(RecommendationsTile)
 
-  OrderPage(summary.await(), logistics.await())
+  ProductPage(
+    product = product.await(),
+    price = offer.await().price,
+    availability = availability.await(),
+    reviews = reviews.await(),
+    recommendations = recommendations.await(),
+  )
 }
 ```
 
-`composeAsync` starts the work; `await` gets the result. Both branches can run
-concurrently. Use `compose` when you need a result before continuing.
+`composeAsync` starts the work; `await` gets the result. Independent branches
+can run concurrently. Use `compose` when you need a result before continuing.
 
-The endpoint stays small even when the data behind it doesn't. The summary Tile
-builds its own part of the response:
+A branch can follow the same pattern. Recommendations start product and
+customer lookups before asking for the ranked IDs:
 
 ```kotlin
-val OrderSummaryTile by singleTile {
-  val order = composeAsync(OrderTile)
+val RecommendationIdsTile by singleTile {
+  val product = composeAsync(SelectedProductTile)
   val customer = composeAsync(CustomerTile)
-  val lineItems = composeAsync(LineItemsTile)
-
-  OrderSummary(order.await(), customer.await(), lineItems.await())
+  source<RecommendationService>().getRecommendations(
+    product = product.await(),
+    postalCode = customer.await().postalCode,
+  )
 }
 ```
 
-`LineItemsTile` goes deeper, fetching products and prices. None of that wiring
-spills into the page Tile. [Follow the complete order example](examples/tile-library/src/main/kotlin/org/buildmosaic/library)
-or see [how the composition works](https://BuildMosaic.org/concepts/tiles/).
+The page Tile doesn't have to know how those IDs are found.
+[Follow the API aggregation guide](https://BuildMosaic.org/guides/kotlin-api-aggregation/).
 
 ## ⚡ **Ask Twice. Share the Work.**
 
-The page needs line items. So does the order total:
+The main price and recommendation cards both ask for product offers. The cards
+fetch details and prices for their ranked IDs through the same Tile:
 
 ```kotlin
-val OrderTotalTile by singleTile {
-  compose(LineItemsTile).sumOf { it.price.amount * it.quantity }
+val RecommendationsTile by singleTile {
+  val ids = compose(RecommendationIdsTile)
+  val offers = composeAsync(ProductOffersTile, ids)
+  ids.map { id ->
+    val offer = offers.getValue(id).await()
+    Recommendation(
+      id = offer.product.id,
+      name = offer.product.name,
+      price = offer.price,
+    )
+  }
 }
-
-// In a suspending handler, using the same request Mosaic:
-val page = mosaic.composeAsync(OrderPageTile)
-val total = mosaic.composeAsync(OrderTotalTile)
-println("${page.await().summary.order.id}: ${total.await()}")
 ```
 
-Both branches reach `LineItemsTile`, but it runs once in this Mosaic. They share
-its in-flight work and result without coordinating with each other.
-Reuse is scoped to the **same Mosaic and Tile instance**; a new Mosaic starts
-fresh. [More on caching and identity →](https://BuildMosaic.org/concepts/shared-work/)
+If a product ID appears in both branches, they share its offer work, even while
+the first lookup is running. In the shipped example, pricing, delivery, and
+recommendations all share one `CustomerTile` execution. Reuse is scoped to the
+**same Mosaic, Tile instance, and key**; a new Mosaic starts fresh.
+[More on caching and identity →](https://BuildMosaic.org/concepts/shared-work/)
 
 ## 🔧 **Fetch by Key with MultiTile**
 
 Have a bulk API? Put it behind a MultiTile:
 
 ```kotlin
-val ProductsByIdTile by multiTile<String, Product> { ids ->
-  source<ProductService>().getProducts(ids.toList())
+val ProductsTile by multiTile { ids: Set<String> ->
+  source<CatalogService>().getProducts(ids)
 }
 
 // In the same request Mosaic:
-val first = mosaic.compose(ProductsByIdTile, listOf("product-1"))
-val next = mosaic.compose(ProductsByIdTile, listOf("product-1", "product-2"))
-// The second call only fetches product-2.
+val first = mosaic.compose(ProductsTile, listOf("headphones-123"))
+val next = mosaic.compose(ProductsTile, listOf("headphones-123", "case-456"))
+// The second call only fetches case-456.
 ```
 
 The same MultiTile and equal keys share work within a Mosaic. When new keys from
@@ -119,9 +142,9 @@ A **Canvas** holds application services and request data. A **Mosaic** runs Tile
 and keeps their results. A Tile can read an input and call an ordinary service:
 
 ```kotlin
-val OrderKey = CanvasKey(String::class, "orderKey")
-val OrderTile by singleTile {
-  source<OrderService>().getOrder(source(OrderKey))
+val CustomerId = CanvasKey(String::class, "customerId")
+val CustomerTile by singleTile {
+  source<CustomerService>().getCustomer(source(CustomerId))
 }
 ```
 
@@ -130,12 +153,12 @@ Canvas. `instance` borrows them; the application retains ownership:
 
 ```kotlin
 val applicationCanvas = canvas {
-  instance(orderService)
-  instance(customerService)
-  instance(productService)
-  instance(pricingService)
-  instance(addressService)
-  instance(carrierService)
+  instance(services.catalog)
+  instance(services.customers)
+  instance(services.pricing)
+  instance(services.delivery)
+  instance(services.reviews)
+  instance(services.recommendations)
 }
 ```
 
@@ -143,10 +166,11 @@ The [framework examples](examples) show how each application creates these servi
 Bind the request input in a child Canvas, then ask for the page:
 
 ```kotlin
-suspend fun orderPage(applicationCanvas: Canvas, orderId: String): OrderPage =
+suspend fun productPage(applicationCanvas: Canvas, productId: String, customerId: String): ProductPage =
   applicationCanvas.withLayer {
-    instance(OrderKey, orderId)
-  }.withMosaic { compose(OrderPageTile) }
+    instance(ProductId, productId)
+    instance(CustomerId, customerId)
+  }.withMosaic { compose(ProductPageTile) }
 ```
 
 Import `org.buildmosaic.core.injection.withMosaic`. The calling coroutine owns Tile work;
@@ -155,14 +179,41 @@ leaving the block cancels unfinished work and waits for cleanup.
 The [complete quick start](https://BuildMosaic.org/start/quick-start/)
 covers application setup, resource ownership, and runtime requirements. The
 [Kotlin API aggregation guide](https://BuildMosaic.org/guides/kotlin-api-aggregation/)
-walks through the order endpoint and shows how to check its HTTP response.
+walks through the product endpoint and shows how to check its HTTP response.
 
-## 🔗 **Compatibility**
+## 🌐 **Bring Your HTTP Framework**
 
-Mosaic follows semantic versioning for stable Runtime APIs.
-Runtime and optional Analysis are independently versioned. Find the supported
-Java and Kotlin versions, Runtime/Analysis combinations, and guarantees in the
-[compatibility reference](https://BuildMosaic.org/reference/compatibility/).
+Mosaic works alongside any HTTP framework; your framework owns routing,
+serialization, and server lifecycle. The same product-page composition runs behind three
+example applications:
+
+- **[Spring Boot](examples/spring-example)** — Controllers and application Canvas configuration
+- **[Ktor](examples/product-page-example)** — Coroutine route handlers
+- **[Micronaut](examples/micronaut-example)** — Controllers and dependency injection
+
+[Run an example →](https://BuildMosaic.org/guides/frameworks/)
+
+## 🧪 **Test the Composition, Skip the Services**
+
+Test the code that joins products and prices without calling the catalog or
+pricing services:
+
+```kotlin
+@Test
+fun `offers join products and prices by key`() = runTest {
+  mosaicBuilder()
+    .withMockTile(ProductsTile, products)
+    .withMockTile(PricesTile, prices)
+    .withMosaic {
+      assertEquals(ProductOffersTile, ids, expectedOffers)
+    }
+}
+```
+
+Products, prices, and expected offers are fixture values; the real
+`ProductOffersTile` joins them by product ID. See the
+[example tests](examples/product-page-example/src/test/kotlin/org/buildmosaic/example/product/ProductTileTest.kt)
+and the [testing guide](https://BuildMosaic.org/guides/testing/).
 
 ## 🗺️ **Your Code, Your Architecture**
 
@@ -175,7 +226,7 @@ can turn it into documentation—there's no separate graph to keep in sync by ha
 
 <img src=".github/images/order-architecture.png" width="660" alt="OrderPageTile composes summary and logistics. The summary reaches customer, order, line items, products, and pricing; three branches share OrderTile.">
 
-*Order architecture derived from `mosaicGraph` output.*
+*A separate order example, derived from `mosaicGraph` output.*
 
 Open `build/reports/mosaic-analysis/graph.md` for the full Markdown and Mermaid
 graph, including what each Tile needs from Canvas and where it's bound. The plugin
@@ -202,7 +253,7 @@ val applicationCanvas = canvas {
 
 The optional adapter creates one span per SingleTile execution or MultiTile batch,
 using property names captured by delegated declarations such as
-`val OrderTile by singleTile { ... }`. Unnamed Tiles use `Mosaic single` or `Mosaic multi`.
+`val CustomerTile by singleTile { ... }`. Unnamed Tiles use `Mosaic single` or `Mosaic multi`.
 Links show shared producers and additional batch callers; cache hits create no new
 spans. Your application owns sampling and export, and Mosaic records no keys,
 results, or exception messages automatically.
@@ -210,30 +261,10 @@ results, or exception messages automatically.
 `openTelemetry` is your application's configured instance.
 [Set up tracing and see the span semantics →](https://BuildMosaic.org/guides/tracing/)
 
-## 🧪 **Test the Composition, Skip the Services**
-
-Tests can swap out dependency Tiles while leaving the page's composition untouched:
-
-```kotlin
-@Test
-fun `order page combines summary and logistics`() = runTest {
-  mosaicBuilder()
-    .withMockTile(OrderSummaryTile, mockSummary)
-    .withMockTile(LogisticsTile, mockLogistics)
-    .withMosaic {
-      assertEquals(OrderPageTile, OrderPage(mockSummary, mockLogistics))
-    }
-}
-```
-
-`mockSummary` and `mockLogistics` are fixture values; the real `OrderPageTile` puts
-them together. The [testing guide](https://BuildMosaic.org/guides/testing/) covers setup, Canvas
-inputs, failures, and delays simulated with coroutine virtual time.
-
 ## 📈 **Measured Against Handwritten Kotlin**
 
-In the published application benchmark, Mosaic used this much additional CPU
-against equivalent optimized Kotlin for the same downstream work:
+In the [application benchmarks](performance/README.md), Mosaic used this much
+additional CPU against equivalent optimized Kotlin for the same downstream work:
 
 | Workload | Additional Mosaic CPU/request |
 | --- | ---: |
@@ -252,19 +283,17 @@ backend batches across 40 samples.
 
 Timings depend on hardware and JVM. These application measurements apply to the
 source revision documented in the report.
-[Performance evidence, workloads, and measurement limits →](performance/README.md)
 
-## 🌐 **Bring Your HTTP Framework**
+## 🔗 **Compatibility**
 
-Mosaic works alongside any HTTP framework; your framework owns routing,
-serialization, and server lifecycle. The same order Tiles run behind three
-example applications:
+Mosaic follows semantic versioning for stable Runtime APIs.
+Runtime and optional Analysis are independently versioned. Find the supported
+Java and Kotlin versions, Runtime/Analysis combinations, and guarantees in the
+[compatibility reference](https://BuildMosaic.org/reference/compatibility/).
 
-- **[Spring Boot](examples/spring-example)** — Controllers and application Canvas configuration
-- **[Ktor](examples/ktor-example)** — Coroutine route handlers
-- **[Micronaut](examples/micronaut-example)** — Controllers and dependency injection
-
-[Run an example →](https://BuildMosaic.org/guides/frameworks/)
+Find the latest stable Runtime and Analysis versions in the
+[release reference](https://BuildMosaic.org/reference/releases/). For upgrades from
+0.x.x, read the [Runtime migration notes](docs/releases/runtime-1.0.0.md).
 
 ## 🤝 **Maintainer and Support**
 
@@ -276,9 +305,6 @@ for contribution and discussion routes.
 For vulnerabilities, follow the [security policy](.github/SECURITY.md) and email
 [security@buildmosaic.org](mailto:security@buildmosaic.org) privately. Do not open a public issue.
 The policy limits security updates to the latest minor release.
-
-Before adopting or upgrading, review [runtime and optional analysis compatibility](https://BuildMosaic.org/reference/compatibility/)
-and [release notes and upgrade guidance](https://BuildMosaic.org/reference/releases/).
 
 ## 📄 **License**
 

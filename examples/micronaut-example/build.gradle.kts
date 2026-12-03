@@ -1,6 +1,5 @@
 plugins {
   kotlin("jvm")
-  kotlin("plugin.serialization") version "2.4.21"
   id("com.google.devtools.ksp")
   id("io.micronaut.application") version "4.6.2"
 }
@@ -8,7 +7,7 @@ plugins {
 val mosaicVersion: String by rootProject.extra
 
 dependencies {
-  implementation(project(":tile-library"))
+  implementation(project(":product-page"))
   implementation("org.buildmosaic:mosaic-core:$mosaicVersion")
 
   // Micronaut dependencies
@@ -25,8 +24,6 @@ dependencies {
   testImplementation("io.micronaut.test:micronaut-test-junit5")
   testImplementation("io.micronaut:micronaut-http-client")
   testImplementation(kotlin("test"))
-  testImplementation("org.buildmosaic:mosaic-test:$mosaicVersion")
-  testImplementation(libs.kotlinx.coroutines.test)
 }
 
 kotlin {
@@ -44,5 +41,5 @@ micronaut {
 }
 
 application {
-  mainClass.set("org.buildmosaic.micronaut.orders.MicronautExampleApplicationKt")
+  mainClass.set("org.buildmosaic.micronaut.product.MicronautExampleApplicationKt")
 }

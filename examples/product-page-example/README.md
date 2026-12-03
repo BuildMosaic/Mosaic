@@ -20,7 +20,7 @@ The response shows the member price of $179.99. To see the $199.99 guest price, 
 
 ## Start with the response
 
-Open [`ProductPageTiles.kt`](src/main/kotlin/org/buildmosaic/example/product/ProductPageTiles.kt). The first Tile, `ProductPageTile`, describes the five pieces of the response. It starts them with `composeAsync` before awaiting them. Reviews can load while pricing waits for the customer lookup. Delivery and recommendations use that same customer result for the shopper’s location.
+Open [`ProductPageTiles.kt`](../product-page/src/main/kotlin/org/buildmosaic/example/product/ProductPageTiles.kt). The first Tile, `ProductPageTile`, describes the five pieces of the response. It starts them with `composeAsync` before awaiting them. Reviews can load while pricing waits for the customer lookup. Delivery and recommendations use that same customer result for the shopper’s location.
 
 ## Reuse the work behind each section
 
@@ -40,9 +40,11 @@ If the same ID comes up twice, Mosaic shares the offer work within that request,
 
 [`Application.kt`](src/main/kotlin/org/buildmosaic/example/product/Application.kt) shows how Ktor supplies the product and customer IDs and creates a fresh Mosaic for each request.
 
+The [Spring Boot](../spring-example) and [Micronaut](../micronaut-example) versions use the same product-page composition and fixtures.
+
 ## Test it
 
-[`ProductTileTest.kt`](src/test/kotlin/org/buildmosaic/example/product/ProductTileTest.kt) shows how to test a Tile with `mosaic-test`. [`ProductPageTest.kt`](src/test/kotlin/org/buildmosaic/example/product/ProductPageTest.kt) exercises the endpoint, including what happens when the same product appears in more than one section.
+[`ProductTileTest.kt`](src/test/kotlin/org/buildmosaic/example/product/ProductTileTest.kt) shows how to test a Tile with `mosaic-test`. [`ProductPageTest.kt`](src/test/kotlin/org/buildmosaic/example/product/ProductPageTest.kt) exercises the endpoint and uses a test fixture to put the same product in both branches.
 
 ```sh
 ./gradlew -p examples :product-page-example:test

@@ -363,22 +363,30 @@ figcaption,
   margin-bottom: 1.7rem;
 }
 .shared-callers {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr);
+  justify-items: center;
+  text-align: center;
 }
-.shared-callers code {
+.shared-callers span {
+  position: relative;
   padding: 0.6rem 0.8rem;
   border: 1px solid var(--page-line);
   font-size: 0.83rem;
   background: var(--page-bg);
 }
+.shared-callers span::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 1px);
+  height: 45px;
+  border-left: 2px solid var(--m-blue);
+}
 .convergence {
   height: 45px;
-  width: 70%;
-  margin: 0 auto;
-  border-left: 2px solid var(--m-blue);
-  border-right: 2px solid var(--m-blue);
+  width: 62.5%;
+  margin-left: 12.5%;
   border-bottom: 2px solid var(--m-blue);
   position: relative;
 }
@@ -388,7 +396,7 @@ figcaption,
   height: 20px;
   width: 2px;
   background: var(--m-blue);
-  left: calc(50% - 1px);
+  left: calc(60% - 1px);
   bottom: -20px;
 }
 .shared-producer {
@@ -734,8 +742,8 @@ thead th:last-child {
     text-align: left;
     font-size: 0.75rem;
   }
-  .shared-callers code {
-    font-size: 0.65rem;
+  .shared-callers span {
+    font-size: 0.8rem;
     padding-inline: 0.4rem;
   }
   .key-reuse span {
@@ -791,8 +799,8 @@ thead th:last-child {
   }
   .mobile-composition {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-template-rows: auto 2.5rem auto 3rem auto 2.5rem auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-rows: auto 2.5rem auto;
     width: min(100%, 24rem);
     margin: 0.8rem auto;
     text-align: center;
@@ -813,32 +821,25 @@ thead th:last-child {
     font-size: 0.875rem;
     line-height: 1.5;
   }
-  .mobile-page {
-    grid-area: 1 / 1 / 2 / 5;
+  .mobile-pricing {
+    grid-area: 1 / 1;
   }
-  .mobile-summary {
-    grid-area: 3 / 1 / 4 / 3;
+  .mobile-delivery {
+    grid-area: 1 / 2;
   }
-  .mobile-logistics {
-    grid-area: 3 / 3 / 4 / 5;
-  }
-  .mobile-customer {
-    grid-area: 5 / 1 / 6 / 3;
-  }
-  .mobile-line-items {
-    grid-area: 5 / 3 / 6 / 5;
+  .mobile-recommendations {
+    grid-area: 1 / 3;
   }
   .mobile-shared {
-    grid-area: 7 / 1 / 8 / 5;
+    grid-area: 3 / 1 / 4 / 4;
+    width: 70%;
     padding: 0.5rem 0.75rem;
     background: var(--m-orange);
     color: var(--m-navy);
     border-color: var(--m-orange);
   }
-  .mobile-shared span {
-    font-size: 0.875rem;
-  }
   .mobile-graph-edges {
+    grid-area: 2 / 1 / 3 / 4;
     width: 100%;
     height: 100%;
     min-height: 0;
@@ -851,17 +852,5 @@ thead th:last-child {
     stroke-width: 1.5;
     vector-effect: non-scaling-stroke;
     marker-end: url(#mobile-dependency-arrow);
-  }
-  .mobile-page-edges {
-    grid-area: 2 / 1 / 3 / 5;
-  }
-  .mobile-summary-edges {
-    grid-area: 4 / 1 / 5 / 5;
-  }
-  .mobile-direct-edge {
-    grid-area: 4 / 1 / 7 / 5;
-  }
-  .mobile-shared-edges {
-    grid-area: 6 / 1 / 7 / 5;
   }
 }

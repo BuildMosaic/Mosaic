@@ -6,7 +6,7 @@ description:
 ---
 
 import { Code } from '@astrojs/starlight/components';
-import productPageTiles from '../../../../../examples/product-page-example/src/main/kotlin/org/buildmosaic/example/product/ProductPageTiles.kt?raw';
+import productPageTiles from '../../../../../examples/product-page/src/main/kotlin/org/buildmosaic/example/product/ProductPageTiles.kt?raw';
 
 export const declaration = (name) =>
   productPageTiles
@@ -18,10 +18,9 @@ A product-page endpoint needs product details, a price, availability, reviews, a
 from several services, and more than one branch needs the same customer. Mosaic lets each part of the response ask for
 its own dependencies while sharing repeated work within the request.
 
-This guide follows the repository's
-[Ktor product-page example](https://github.com/BuildMosaic/Mosaic/tree/main/examples/product-page-example). Its services
-use in-memory data so you can run it without external accounts. In an application, service methods can call your
-existing backend APIs. Mosaic handles composition; your clients still own HTTP requests, timeouts, and retries.
+[Run the product-page example](https://github.com/BuildMosaic/Mosaic/tree/main/examples/product-page-example) with Ktor
+and in-memory data. You don't need any external accounts. In an application, service methods can call your existing
+backend APIs. Mosaic handles composition; your clients still own HTTP requests, timeouts, and retries.
 
 If you are new to the library, complete the [Quick Start](/start/quick-start/) first. The snippets below use the
 product-page example's models, service bindings, and Tile declarations.
@@ -85,7 +84,7 @@ val page = applicationCanvas.withLayer {
 ```
 
 Use this inside a suspending handler with the example's declarations and `org.buildmosaic.core.injection.withMosaic`
-imported. Your HTTP framework serializes `page` and handles routing, status codes, and server lifecycle. See
+imported. The HTTP layer serializes `page` and handles routing, status codes, and server lifecycle. See
 [using Mosaic with an HTTP framework](/guides/frameworks/) for Spring Boot, Ktor, and Micronaut setup.
 
 If the handler needs more than one result, start them inside that same block. Calling `withMosaic` twice creates

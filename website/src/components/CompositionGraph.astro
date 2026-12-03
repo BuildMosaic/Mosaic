@@ -1,80 +1,58 @@
+---
+const description = 'Pricing, Delivery, and Recommendations all share one customer lookup through CustomerTile.';
+---
+
 <figure class="composition-figure">
-  <svg viewBox="0 0 620 290" role="img" aria-labelledby="composition-title composition-desc">
-    <title id="composition-title">An order response, composed from shared work</title>
-    <desc id="composition-desc">
-      OrderPageTile composes OrderSummaryTile and LogisticsTile. OrderSummaryTile composes CustomerTile, LineItemsTile,
-      and OrderTile. Customer and line items also compose the same OrderTile. These are selected static dependencies;
-      arrows point to work a Tile needs.
-    </desc>
+  <svg viewBox="0 0 620 166" role="img" aria-labelledby="composition-title" aria-describedby="composition-desc">
+    <title id="composition-title">Three branches share one customer lookup</title>
+    <desc id="composition-desc">{description}</desc>
     <defs>
       <marker id="dependency-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
         <path d="M0 0 L8 4 L0 8" fill="var(--m-blue)"></path>
       </marker>
     </defs>
+
     <g class="graph-edges" fill="none" stroke-width="2" marker-end="url(#dependency-arrow)">
-      <path data-source="OrderPageTile" data-target="OrderSummaryTile" d="M280 45 L280 62 L230 62 L230 86"></path>
-      <path data-source="OrderPageTile" data-target="LogisticsTile" d="M350 45 L350 62 L520 62 L520 86"></path>
-      <path data-source="OrderSummaryTile" data-target="CustomerTile" d="M174 122 L174 141 L113 141 L113 163"></path>
-      <path data-source="OrderSummaryTile" data-target="LineItemsTile" d="M286 122 L286 141 L347 141 L347 163"></path>
-      <path data-source="OrderSummaryTile" data-target="OrderTile" d="M230 122 L230 240"></path>
-      <path data-source="CustomerTile" data-target="OrderTile" d="M113 199 L113 222 L179 222 L179 240"></path>
-      <path data-source="LineItemsTile" data-target="OrderTile" d="M347 199 L347 222 L281 222 L281 240"></path>
+      <path data-source="Pricing" data-target="CustomerTile" d="M115 44 L115 82 L238 82 L238 110"></path>
+      <path data-source="Delivery" data-target="CustomerTile" d="M310 44 L310 110"></path>
+      <path data-source="Recommendations" data-target="CustomerTile" d="M505 44 L505 82 L382 82 L382 110"></path>
     </g>
-    <g class="graph-node" data-tile="OrderPageTile">
-      <rect x="227" y="9" width="166" height="36"></rect>
-      <text x="310" y="32">
-        OrderPageTile
+    <g class="graph-node" data-tile="Pricing">
+      <rect x="43" y="8" width="144" height="36"></rect>
+      <text x="115" y="31">
+        Pricing
       </text>
     </g>
-    <g class="graph-node" data-tile="OrderSummaryTile">
-      <rect x="137" y="86" width="186" height="36"></rect>
-      <text x="230" y="109">
-        OrderSummaryTile
+    <g class="graph-node" data-tile="Delivery">
+      <rect x="238" y="8" width="144" height="36"></rect>
+      <text x="310" y="31">
+        Delivery
       </text>
     </g>
-    <g class="graph-node" data-tile="LogisticsTile">
-      <rect x="445" y="86" width="150" height="36"></rect>
-      <text x="520" y="109">
-        LogisticsTile
+    <g class="graph-node" data-tile="Recommendations">
+      <rect x="415" y="8" width="180" height="36"></rect>
+      <text x="505" y="31">
+        Recommendations
       </text>
     </g>
-    <g class="graph-node" data-tile="CustomerTile">
-      <rect x="20" y="163" width="186" height="36"></rect>
-      <text x="113" y="186">
+    <g class="graph-node graph-shared" data-tile="CustomerTile">
+      <rect x="204" y="110" width="212" height="36"></rect>
+      <text x="310" y="133">
         CustomerTile
       </text>
     </g>
-    <g class="graph-node" data-tile="LineItemsTile">
-      <rect x="254" y="163" width="186" height="36"></rect>
-      <text x="347" y="186">
-        LineItemsTile
-      </text>
-    </g>
-    <g class="graph-node graph-shared" data-tile="OrderTile">
-      <rect x="155" y="240" width="150" height="36"></rect>
-      <text x="230" y="263">
-        OrderTile
-      </text>
-    </g>
-    <path d="M347 241 L362 256 L347 271 L332 256Z" fill="var(--m-orange)"></path>
-    <text class="graph-note" x="373" y="260">
-      shared work
-    </text>
   </svg>
-  <div
-    class="mobile-composition"
-    role="img"
-    aria-label="OrderPageTile composes OrderSummaryTile and LogisticsTile. OrderSummaryTile composes CustomerTile, LineItemsTile, and OrderTile. CustomerTile and LineItemsTile also compose the same OrderTile: three callers, executed once per Mosaic. Arrows point to dependencies."
-  >
-    <div class="mobile-graph-node mobile-page" data-tile="OrderPageTile">
-      <code>OrderPageTile</code>
+  <div class="mobile-composition" role="img" aria-label={description}>
+    <div class="mobile-graph-node mobile-pricing" data-tile="Pricing">
+      <code>Pricing</code>
     </div>
-    <svg
-      class="mobile-graph-edges mobile-page-edges"
-      viewBox="0 0 400 40"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
+    <div class="mobile-graph-node mobile-delivery" data-tile="Delivery">
+      <code>Delivery</code>
+    </div>
+    <div class="mobile-graph-node mobile-recommendations" data-tile="Recommendations">
+      <code>Recommendations</code>
+    </div>
+    <svg class="mobile-graph-edges" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <marker
           id="mobile-dependency-arrow"
@@ -89,52 +67,13 @@
           <path d="M0 0 L8 4 L0 8" fill="var(--m-blue)"></path>
         </marker>
       </defs>
-      <path data-source="OrderPageTile" data-target="OrderSummaryTile" d="M160 0 V20 H100 V40"></path>
-      <path data-source="OrderPageTile" data-target="LogisticsTile" d="M240 0 V20 H300 V40"></path>
+      <path data-source="Pricing" data-target="CustomerTile" d="M50 0 V20 H85 V40"></path>
+      <path data-source="Delivery" data-target="CustomerTile" d="M150 0 V40"></path>
+      <path data-source="Recommendations" data-target="CustomerTile" d="M300 0 V20 H270 V40"></path>
     </svg>
-    <div class="mobile-graph-node mobile-summary" data-tile="OrderSummaryTile">
-      <code>OrderSummaryTile</code>
-    </div>
-    <div class="mobile-graph-node mobile-logistics" data-tile="LogisticsTile">
-      <code>LogisticsTile</code>
-    </div>
-    <svg
-      class="mobile-graph-edges mobile-summary-edges"
-      viewBox="0 0 400 48"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      <path data-source="OrderSummaryTile" data-target="CustomerTile" d="M60 0 V48"></path>
-      <path data-source="OrderSummaryTile" data-target="LineItemsTile" d="M140 0 V12 H300 V48"></path>
-    </svg>
-    <!-- This direct dependency passes between the two callers without touching them. -->
-    <svg
-      class="mobile-graph-edges mobile-direct-edge"
-      viewBox="0 0 400 128"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      <path data-source="OrderSummaryTile" data-target="OrderTile" d="M100 0 V32 H200 V128"></path>
-    </svg>
-    <div class="mobile-graph-node mobile-customer" data-tile="CustomerTile">
+    <div class="mobile-graph-node mobile-shared" data-tile="CustomerTile">
       <code>CustomerTile</code>
     </div>
-    <div class="mobile-graph-node mobile-line-items" data-tile="LineItemsTile">
-      <code>LineItemsTile</code>
-    </div>
-    <svg
-      class="mobile-graph-edges mobile-shared-edges"
-      viewBox="0 0 400 40"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      <path data-source="CustomerTile" data-target="OrderTile" d="M100 0 V20 H140 V40"></path>
-      <path data-source="LineItemsTile" data-target="OrderTile" d="M300 0 V20 H260 V40"></path>
-    </svg>
-    <div class="mobile-graph-node mobile-shared" data-tile="OrderTile">
-      <code>OrderTile</code>
-      <span>3 callers · 1 execution</span>
-    </div>
   </div>
-  <figcaption>Three branches. One OrderTile execution per Mosaic.</figcaption>
+  <figcaption>Three branches, one customer lookup per request.</figcaption>
 </figure>

@@ -11,7 +11,6 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.routing
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
-import org.buildmosaic.core.injection.canvas
 import org.buildmosaic.core.injection.withMosaic
 
 fun main() {
@@ -20,17 +19,7 @@ fun main() {
 
 fun Application.productPageModule(services: ProductServices = demoServices()) {
   val json = Json { encodeDefaults = true }
-  val applicationCanvas =
-    runBlocking {
-      canvas {
-        instance(services.catalog)
-        instance(services.customers)
-        instance(services.pricing)
-        instance(services.delivery)
-        instance(services.reviews)
-        instance(services.recommendations)
-      }
-    }
+  val applicationCanvas = runBlocking { productCanvas(services) }
   routing {
     get("/products/{id}") {
       // Demo identity only. A real BFF obtains this from its authenticated principal.

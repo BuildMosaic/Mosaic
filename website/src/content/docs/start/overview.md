@@ -1,21 +1,33 @@
 ---
 title: 'What is Mosaic?'
-description: 'Compose backend application logic from reusable Kotlin Tiles.'
+description: 'Build a product-page response from several backend services, run independent lookups concurrently, and fetch shared data once per request.'
 ---
 
-Mosaic is a Kotlin library for building backends one response at a time. Start with the data your endpoint returns, then compose the work that produces it. Mosaic works alongside any HTTP framework, including Spring Boot, Ktor, and Micronaut. Your framework still owns routing, serialization, and server lifecycle; see the [runnable framework examples](/guides/frameworks/).
+Mosaic is a Kotlin library that lets you build each part of an API response on its own, without wiring all the pieces together by hand.
 
-A **Tile** is a reusable piece of suspending work. It can read dependencies and compose other Tiles. A **Mosaic** executes those Tiles, sharing repeated work within that instance. A **Canvas** supplies application services and request input. A **MultiTile** does keyed work with reuse and opportunistic batching.
+To build a product-page response, pricing needs to know whether the shopper is a member. Delivery and recommendations need their postal code. With Mosaic, each part can ask for the customer and share one lookup per request. Meanwhile, the reviews can load on their own.
+
+[Run the product-page example](https://github.com/BuildMosaic/Mosaic/tree/main/examples/product-page-example) to see the headphones price change from **$199.99 for a guest** to **$179.99 for a member**. In the demo, `?customer=member` selects the member fixture. You can also run the same example in [Spring Boot or Micronaut](/guides/frameworks/).
+
+Here is the Kotlin that puts the response together. Each Tile handles one part of it:
 
 ```kotlin
-val OrderPageTile by singleTile {
-  val summary = composeAsync(OrderSummaryTile)
-  val logistics = composeAsync(LogisticsTile)
-  OrderPage(summary.await(), logistics.await())
+val ProductPageTile by singleTile {
+  val product = composeAsync(SelectedProductTile)
+  val offer = composeAsync(ProductOffersTile, source(ProductId))
+  val availability = composeAsync(AvailabilityTile)
+  val reviews = composeAsync(ReviewsTile)
+  val recommendations = composeAsync(RecommendationsTile)
+
+  ProductPage(
+    product = product.await(),
+    price = offer.await().price,
+    availability = availability.await(),
+    reviews = reviews.await(),
+    recommendations = recommendations.await(),
+  )
 }
 ```
-
-The example uses the models and dependencies in the [shared order library](https://github.com/BuildMosaic/Mosaic/tree/runtime-1.0.0/examples/tile-library). Summary and logistics can run concurrently. Each branch asks for its own requirements; repeated requests for the same Tile share one execution.
 
 Learn how [Tiles form a dynamic dependency graph](/concepts/tiles/#compose-a-dynamic-dependency-graph) as the response is composed.
 

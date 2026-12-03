@@ -2,19 +2,12 @@ import { test, expect } from '@playwright/test';
 
 test('composition dependencies use distinct node anchors and never cross or overlap', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('img', { name: /^An order response, composed from shared work/ })).toBeVisible();
-  await expect(page.locator('.graph-node text')).toHaveText([
-    'OrderPageTile',
-    'OrderSummaryTile',
-    'LogisticsTile',
-    'CustomerTile',
-    'LineItemsTile',
-    'OrderTile',
-  ]);
-  await expect(page.locator('.graph-shared text')).toHaveText('OrderTile');
-  await expect(page.locator('.composition-figure figcaption')).toHaveText(
-    'Three branches. One OrderTile execution per Mosaic.',
-  );
+  const figure = page.locator('.composition-figure');
+  const graph = figure.getByRole('img', { name: 'Three branches share one customer lookup' });
+  await expect(graph).toBeVisible();
+  await expect(graph).toHaveAccessibleDescription(/Pricing, Delivery, and Recommendations/);
+  await expect(page.locator('.graph-node text')).toHaveText(['Pricing', 'Delivery', 'Recommendations', 'CustomerTile']);
+  await expect(page.locator('.graph-shared text')).toHaveText('CustomerTile');
   const edges = await page.locator('.graph-edges path').evaluateAll((paths) => {
     const bounds = new Map(
       Array.from(document.querySelectorAll<SVGGraphicsElement>('.composition-figure > svg [data-tile]')).map((node) => [
@@ -42,15 +35,7 @@ test('composition dependencies use distinct node anchors and never cross or over
     });
   });
   expect(edges.map(({ source, target }) => `${source} → ${target}`).sort()).toEqual(
-    [
-      'OrderPageTile → OrderSummaryTile',
-      'OrderPageTile → LogisticsTile',
-      'OrderSummaryTile → CustomerTile',
-      'OrderSummaryTile → LineItemsTile',
-      'OrderSummaryTile → OrderTile',
-      'CustomerTile → OrderTile',
-      'LineItemsTile → OrderTile',
-    ].sort(),
+    ['Pricing → CustomerTile', 'Delivery → CustomerTile', 'Recommendations → CustomerTile'].sort(),
   );
   for (const edge of edges) expect(edge.anchored, `${edge.source} → ${edge.target}`).toBe(true);
   const segments = edges.map(({ points }) => points.slice(1).map((point, i) => [points[i], point]));
