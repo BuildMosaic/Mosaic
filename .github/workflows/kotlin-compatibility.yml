@@ -3,6 +3,11 @@ name: Kotlin compatibility maintenance
 on:
   schedule:
     - cron: '23 7 * * *'
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/kotlin-compatibility.yml'
+      - 'compatibility/automation.py'
   workflow_dispatch:
     inputs:
       kotlin:
@@ -12,7 +17,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: mosaic-compatibility
+  group: ${{ github.event_name == 'pull_request' && format('mosaic-compatibility-pr-{0}', github.event.pull_request.number) || 'mosaic-compatibility' }}
   cancel-in-progress: false
   queue: max
 
@@ -30,12 +35,13 @@ jobs:
       beforeCheckpoint: ${{ steps.plan.outputs.beforeCheckpoint }}
     steps:
       - name: Require main
+        if: github.event_name != 'pull_request'
         env:
           WORKFLOW_REF: ${{ github.ref }}
         run: test "$WORKFLOW_REF" = refs/heads/main
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.event_name == 'pull_request' && github.sha || 'main' }}
           persist-credentials: false
       - name: Discover stable Kotlin publications and affected releases
         id: plan
@@ -46,7 +52,7 @@ jobs:
 
   compatibility:
     name: Check ${{ matrix.runtime }} / ${{ matrix.analysis }} / ${{ matrix.kotlin }}
-    if: needs.discover.outputs.matrix != '[]'
+    if: github.event_name != 'pull_request' && needs.discover.outputs.matrix != '[]'
     needs: discover
     runs-on: ubuntu-latest
     strategy:
@@ -127,7 +133,7 @@ jobs:
           retention-days: 7
 
   report:
-    if: ${{ !cancelled() && needs.discover.result == 'success' && needs.discover.outputs.pending == 'true' }}
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.discover.result == 'success' && needs.discover.outputs.pending == 'true' }}
     needs: [discover, compatibility]
     runs-on: ubuntu-latest
     permissions:
@@ -151,6 +157,7 @@ jobs:
         run: python3 compatibility/automation.py results --maintenance
 
   record:
+    if: github.event_name != 'pull_request'
     needs: [discover, report]
     runs-on: ubuntu-latest
     environment: compatibility-writer
