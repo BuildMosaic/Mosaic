@@ -226,7 +226,7 @@ can turn it into documentation—there's no separate graph to keep in sync by ha
 
 <img src=".github/images/product-page-architecture.svg" width="660" alt="The product page composes independent Tiles for product details, offers, availability, reviews, and recommendations. Three paths reach CustomerTile.">
 
-*Product-page Tile dependencies, distilled from `mosaicGraph` output.*
+*Selected product-page Tile dependencies, distilled from `mosaicGraph` output.*
 
 Open `build/reports/mosaic-analysis/graph.md` for the full Markdown and Mermaid
 graph, including what each Tile needs from Canvas and where it's bound. The plugin
