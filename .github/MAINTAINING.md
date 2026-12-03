@@ -96,8 +96,9 @@ To retry an exact publication, including one outside routine support:
 gh workflow run kotlin-compatibility.yml --ref main -f kotlin=KOTLIN_VERSION
 ```
 
-A passing retry closes its compatibility issue. Never advance the checkpoint by
-hand to skip a failed publication.
+A passing retry closes its compatibility issue once the latest published Analysis
+can also load that compiler. Never advance the checkpoint by hand to skip a
+failed publication.
 
 ## Local checks and recovery
 

@@ -152,6 +152,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           MATRIX: ${{ needs.discover.outputs.matrix }}
+          PROBES: ${{ needs.discover.outputs.probes }}
           REGISTRY: ${{ needs.discover.outputs.registry }}
           BEFORE: ${{ needs.discover.outputs.before }}
         run: python3 compatibility/automation.py results --maintenance

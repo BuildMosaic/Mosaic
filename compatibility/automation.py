@@ -271,12 +271,19 @@ def results(maintenance):
     if maintenance:
         issues = gh('api', 'repos/{owner}/{repo}/issues?state=open&per_page=100', '--paginate', '--slurp')
         issues = {i['title']: i['number'] for page in issues for i in page if 'pull_request' not in i}
-        for kotlin in {row['kotlin'] for row in matrix}:
+        probes = {row['kotlin'] for row in json.loads(os.environ['PROBES'])}
+        for kotlin in sorted({row['kotlin'] for row in matrix} | probes, key=version):
             title = f'Kotlin compatibility: {kotlin} / publication'
             failures = [(r, url) for r, url in failed if r['kotlin'] == kotlin]
-            if failures:
-                body = '\n\n'.join(f'[Failure logs]({url})\n```bash\n./compatibility/check.sh {r["runtime"]} {r["analysis"]} {kotlin}\n```' for r, url in failures)
-                body += f'\n\nRetry Kotlin compatibility maintenance with `kotlin={kotlin}`. Ranges and checkpoint were not updated.'
+            if failures or kotlin in probes:
+                details = [f'[Failure logs]({url})\n```bash\n./compatibility/check.sh {r["runtime"]} {r["analysis"]} {kotlin}\n```'
+                           for r, url in failures]
+                if kotlin in probes:
+                    details.append(f'The latest published Analysis cannot load Kotlin {kotlin}. '
+                                   f'See the separate Analysis source probe in [this run]({run_url()}). '
+                                   'A passing probe does not certify the published plugin.')
+                details.append(f'Retry Kotlin compatibility maintenance with `kotlin={kotlin}`.')
+                body = '\n\n'.join(details)
                 if title in issues:
                     gh('api', f'repos/{{owner}}/{{repo}}/issues/{issues[title]}/comments', payload={'body': body})
                 else:
