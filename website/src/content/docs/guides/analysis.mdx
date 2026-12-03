@@ -49,9 +49,7 @@ include analyzer findings.
 
 This view shows selected Tile dependencies from the shared product-page library’s `mosaicGraph` report. It does not
 verify HTTP handlers or show runtime order, duration, execution counts, cache occupancy, or exact MultiTile batches. Use
-[tracing](/guides/tracing/) for work that actually executed. See the
-[full generated report](https://github.com/BuildMosaic/Mosaic/blob/main/docs/examples/product-page-analysis.md) for the
-unfiltered output.
+[tracing](/guides/tracing/) for work that actually executed.
 
 The graph overview makes no verification claim. Unknown and missing requirements remain visible without making graph
 generation fail; invalid roots, summaries, and conflicting declaration owners fail. You can commit a generated Markdown
