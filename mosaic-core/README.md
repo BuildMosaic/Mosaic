@@ -36,13 +36,17 @@ val ProductPageTile by singleTile {
 }
 ```
 
-Use the scoped entry point once per request:
+Bind the product and customer IDs in a child Canvas, then create one Mosaic for the request:
 
 ```kotlin
+import org.buildmosaic.core.injection.Canvas
 import org.buildmosaic.core.injection.withMosaic
 
-suspend fun handle(canvas: Canvas): ProductPage =
-  canvas.withMosaic { compose(ProductPageTile) }
+suspend fun handle(applicationCanvas: Canvas, productId: String, customerId: String): ProductPage =
+  applicationCanvas.withLayer {
+    instance(ProductId, productId)
+    instance(CustomerId, customerId)
+  }.withMosaic { compose(ProductPageTile) }
 ```
 
 Libraries can accept `Mosaic` directly: `canvas.withMosaic { handler(this) }`.
