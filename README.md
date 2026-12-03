@@ -20,7 +20,7 @@ work concurrently and reuses results across the response.
 
 Find the latest stable Runtime and Analysis versions in the
 [release reference](https://BuildMosaic.org/reference/releases/). For upgrades from
-0.7.0, read the [Runtime migration notes](docs/releases/runtime-1.0.0.md).
+0.x.x, read the [Runtime migration notes](docs/releases/runtime-1.0.0.md).
 
 ## 🚀 **Why Mosaic?**
 
@@ -28,6 +28,16 @@ Find the latest stable Runtime and Analysis versions in the
 - **🧩 Self-contained Tiles** — Each piece knows how to get what it needs.
 - **⚡ Shared work** — Independent branches can reuse the same result.
 - **🗺️ Architecture you can see** — Turn composition code into dependency diagrams.
+
+## ⚙️ How does it work?
+
+Mosaic is a dynamic [directed acyclic graph (DAG)](https://en.wikipedia.org/wiki/Directed_acyclic_graph) scheduler. Write Kotlin the way you normally would. Mosaic builds the graph as your code runs, uses Kotlin coroutines to parallelize it, and keeps you from doing the same work or making the same network call twice.
+
+## ✨ How is it different?
+
+Mosaic is opinionated. Not about your business logic or what libraries you use. But about how all that code fits together. Mosaic makes the boring decisions for you so you can get on with writing the code your business actually needs. No need for a certification just to set it all up.
+
+You still get dependency injection and small pieces you can test on their own. But when you want to see how a response comes together, you can follow the Kotlin code instead of tracing which beans got wired together. Your IDE can jump to the next piece, and the compiler checks that the types fit.
 
 ## 🎯 **Start with the Response**
 
