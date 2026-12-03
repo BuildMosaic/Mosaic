@@ -16,7 +16,7 @@ Choose a Kotlin version supported by your Runtime release; see [compatibility](h
 
 ## Compose a response
 
-Using the [shared order example](../examples/tile-library):
+Using the [shared order example](https://github.com/BuildMosaic/Mosaic/tree/runtime-1.0.0/examples/tile-library):
 
 ```kotlin
 val OrderPageTile by singleTile {
