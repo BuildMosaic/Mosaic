@@ -80,6 +80,12 @@ publication timestamp, including new patches on older minor families. Routine
 checks retain the rolling 18-month window from each family's first stable release.
 The workflow selects affected published releases and runs the same consumer
 checks. A passing batch atomically updates ranges and `kotlin-checkpoint.txt`.
+For a Kotlin version outside a published Analysis plugin's compiler ABI bounds,
+maintenance tests current Analysis source with a local candidate instead of
+asking the published plugin to load a compiler it explicitly rejects. The
+probe can reveal compiler API changes, but it never certifies a published
+version. Passing published combinations still update the table; certifying the
+new compiler for Analysis requires its own release and compatibility checks.
 A failed batch raises an issue and leaves both unchanged. Publications outside
 the window are skipped, while their publication checkpoint is processed.
 Releases and maintenance share the `mosaic-compatibility` Actions concurrency queue.
