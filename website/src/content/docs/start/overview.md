@@ -3,9 +3,7 @@ title: 'What is Mosaic?'
 description: 'Compose backend application logic from reusable Kotlin Tiles.'
 ---
 
-Mosaic is a Kotlin library for building backends one response at a time. Start with the data your endpoint returns, then compose the work that produces it. Mosaic works alongside any HTTP framework, including Spring Boot, Ktor, and Micronaut. Your framework still owns routing, serialization, and server lifecycle; see the [runnable framework examples](/guides/frameworks/).
-
-A **Tile** is a reusable piece of suspending work. It can read dependencies and compose other Tiles. A **Mosaic** executes those Tiles, sharing repeated work within that instance. A **Canvas** supplies application services and request input. A **MultiTile** does keyed work with reuse and opportunistic batching.
+A product-page endpoint needs product details, a price, availability, reviews, and recommendations. Mosaic is a Kotlin library that helps you assemble that response: independent lookups can run in parallel, and sections that need the same data can share the result. Your HTTP framework still handles routing and serialization. The same example runs in [Spring Boot, Ktor, and Micronaut](/guides/frameworks/).
 
 ```kotlin
 val ProductPageTile by singleTile {
@@ -26,6 +24,8 @@ val ProductPageTile by singleTile {
 ```
 
 In the [product-page example](https://github.com/BuildMosaic/Mosaic/tree/main/examples/product-page-example), reviews and the other sections can start before their results are needed. Each branch asks for its own dependencies. For example, pricing and delivery share the customer lookup within one request.
+
+A **Tile** is a reusable piece of suspending work. It can read dependencies and compose other Tiles. A **Mosaic** executes those Tiles, sharing repeated work within that instance. A **Canvas** supplies application services and request input. A **MultiTile** does keyed work with reuse and opportunistic batching.
 
 Learn how [Tiles form a dynamic dependency graph](/concepts/tiles/#compose-a-dynamic-dependency-graph) as the response is composed.
 

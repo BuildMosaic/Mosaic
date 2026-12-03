@@ -44,7 +44,7 @@ The [Spring Boot](../spring-example) and [Micronaut](../micronaut-example) versi
 
 ## Test it
 
-[`ProductTileTest.kt`](src/test/kotlin/org/buildmosaic/example/product/ProductTileTest.kt) shows how to test a Tile with `mosaic-test`. [`ProductPageTest.kt`](src/test/kotlin/org/buildmosaic/example/product/ProductPageTest.kt) exercises the endpoint, including what happens when the same product appears in more than one section.
+[`ProductTileTest.kt`](src/test/kotlin/org/buildmosaic/example/product/ProductTileTest.kt) shows how to test a Tile with `mosaic-test`. [`ProductPageTest.kt`](src/test/kotlin/org/buildmosaic/example/product/ProductPageTest.kt) exercises the endpoint and uses a test fixture to put the same product in both branches.
 
 ```sh
 ./gradlew -p examples :product-page-example:test

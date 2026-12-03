@@ -44,9 +44,9 @@ Calling `withMosaic` twice on that Canvas executes the work separately. Use one 
 | Another `singleTile { ... }` with equivalent code | No: a new Tile instance                     |
 | The same Tile used in another Mosaic              | No: a separate Mosaic cache                 |
 
-Declare reusable Tiles as stable `val`s. Each `Canvas.withMosaic` invocation creates a fresh Mosaic and cache; sharing a Canvas does not share Tile results across Mosaics.
+Each `Canvas.withMosaic` invocation creates a fresh Mosaic and cache; sharing a Canvas does not share Tile results across Mosaics.
 
-Keep shared dependencies as stable declarations. Constructing a Tile inside each caller prevents those callers from sharing it, even if the code is identical.
+Declare shared Tiles as stable `val`s. Constructing a Tile inside each caller prevents those callers from sharing it, even if the code is identical.
 
 ## Keyed reuse
 

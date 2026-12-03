@@ -18,10 +18,6 @@ Mosaic is a Kotlin library for composing backend responses. Start with what your
 endpoint returns, then define how to get each piece. Mosaic runs independent
 work concurrently and reuses results across the response.
 
-Find the latest stable Runtime and Analysis versions in the
-[release reference](https://BuildMosaic.org/reference/releases/). For upgrades from
-0.x.x, read the [Runtime migration notes](docs/releases/runtime-1.0.0.md).
-
 ## 🚀 **Why Mosaic?**
 
 - **🎯 Response first** — Start with what your endpoint returns.
@@ -184,12 +180,39 @@ covers application setup, resource ownership, and runtime requirements. The
 [Kotlin API aggregation guide](https://BuildMosaic.org/guides/kotlin-api-aggregation/)
 walks through the product endpoint and shows how to check its HTTP response.
 
-## 🔗 **Compatibility**
+## 🌐 **Bring Your HTTP Framework**
 
-Mosaic follows semantic versioning for stable Runtime APIs.
-Runtime and optional Analysis are independently versioned. Find the supported
-Java and Kotlin versions, Runtime/Analysis combinations, and guarantees in the
-[compatibility reference](https://BuildMosaic.org/reference/compatibility/).
+Mosaic works alongside any HTTP framework; your framework owns routing,
+serialization, and server lifecycle. The same product-page composition runs behind three
+example applications:
+
+- **[Spring Boot](examples/spring-example)** — Controllers and application Canvas configuration
+- **[Ktor](examples/product-page-example)** — Coroutine route handlers
+- **[Micronaut](examples/micronaut-example)** — Controllers and dependency injection
+
+[Run an example →](https://BuildMosaic.org/guides/frameworks/)
+
+## 🧪 **Test the Composition, Skip the Services**
+
+Test the code that joins products and prices without calling the catalog or
+pricing services:
+
+```kotlin
+@Test
+fun `offers join products and prices by key`() = runTest {
+  mosaicBuilder()
+    .withMockTile(ProductsTile, products)
+    .withMockTile(PricesTile, prices)
+    .withMosaic {
+      assertEquals(ProductOffersTile, ids, expectedOffers)
+    }
+}
+```
+
+Products, prices, and expected offers are fixture values; the real
+`ProductOffersTile` joins them by product ID. See the
+[example tests](examples/product-page-example/src/test/kotlin/org/buildmosaic/example/product/ProductTileTest.kt)
+and the [testing guide](https://BuildMosaic.org/guides/testing/).
 
 ## 🗺️ **Your Code, Your Architecture**
 
@@ -237,31 +260,10 @@ results, or exception messages automatically.
 `openTelemetry` is your application's configured instance.
 [Set up tracing and see the span semantics →](https://BuildMosaic.org/guides/tracing/)
 
-## 🧪 **Test the Composition, Skip the Services**
-
-Tests can swap out dependency Tiles while leaving the page's composition untouched:
-
-```kotlin
-@Test
-fun `offers join products and prices by key`() = runTest {
-  mosaicBuilder()
-    .withMockTile(ProductsTile, products)
-    .withMockTile(PricesTile, prices)
-    .withMosaic {
-      assertEquals(ProductOffersTile, ids, expectedOffers)
-    }
-}
-```
-
-Products, prices, and expected offers are fixture values; the real
-`ProductOffersTile` joins them by product ID. See the
-[example tests](examples/product-page-example/src/test/kotlin/org/buildmosaic/example/product/ProductTileTest.kt)
-and the [testing guide](https://BuildMosaic.org/guides/testing/).
-
 ## 📈 **Measured Against Handwritten Kotlin**
 
-In the published application benchmark, Mosaic used this much additional CPU
-against equivalent optimized Kotlin for the same downstream work:
+In the [application benchmarks](performance/README.md), Mosaic used this much
+additional CPU against equivalent optimized Kotlin for the same downstream work:
 
 | Workload | Additional Mosaic CPU/request |
 | --- | ---: |
@@ -280,19 +282,17 @@ backend batches across 40 samples.
 
 Timings depend on hardware and JVM. These application measurements apply to the
 source revision documented in the report.
-[Performance evidence, workloads, and measurement limits →](performance/README.md)
 
-## 🌐 **Bring Your HTTP Framework**
+## 🔗 **Compatibility**
 
-Mosaic works alongside any HTTP framework; your framework owns routing,
-serialization, and server lifecycle. The same product-page composition runs behind three
-example applications:
+Mosaic follows semantic versioning for stable Runtime APIs.
+Runtime and optional Analysis are independently versioned. Find the supported
+Java and Kotlin versions, Runtime/Analysis combinations, and guarantees in the
+[compatibility reference](https://BuildMosaic.org/reference/compatibility/).
 
-- **[Spring Boot](examples/spring-example)** — Controllers and application Canvas configuration
-- **[Ktor](examples/product-page-example)** — Coroutine route handlers
-- **[Micronaut](examples/micronaut-example)** — Controllers and dependency injection
-
-[Run an example →](https://BuildMosaic.org/guides/frameworks/)
+Find the latest stable Runtime and Analysis versions in the
+[release reference](https://BuildMosaic.org/reference/releases/). For upgrades from
+0.x.x, read the [Runtime migration notes](docs/releases/runtime-1.0.0.md).
 
 ## 🤝 **Maintainer and Support**
 
@@ -304,9 +304,6 @@ for contribution and discussion routes.
 For vulnerabilities, follow the [security policy](.github/SECURITY.md) and email
 [security@buildmosaic.org](mailto:security@buildmosaic.org) privately. Do not open a public issue.
 The policy limits security updates to the latest minor release.
-
-Before adopting or upgrading, review [runtime and optional analysis compatibility](https://BuildMosaic.org/reference/compatibility/)
-and [release notes and upgrade guidance](https://BuildMosaic.org/reference/releases/).
 
 ## 📄 **License**
 

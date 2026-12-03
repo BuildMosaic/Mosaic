@@ -36,9 +36,9 @@ val page = applicationCanvas.withLayer {
 }.withMosaic { compose(ProductPageTile) }
 ```
 
-The example's declarations and `org.buildmosaic.core.injection.withMosaic` supply these names. The child Canvas binds the request inputs and inherits application services; the fresh Mosaic scopes Tile reuse to that request. Use one `withMosaic` block for all composition in a handler. Tile producers inherit the calling coroutine context, and the block cancels unfinished work and waits for cleanup on exit. Your handler returns or serializes `page`.
+Import `org.buildmosaic.core.injection.withMosaic` and use the example's declarations. The child Canvas binds the request inputs and inherits application services; the fresh Mosaic scopes Tile reuse to that request. Use one `withMosaic` block for all composition in a handler. Tile producers inherit the calling coroutine context, and the block cancels unfinished work and waits for cleanup on exit. Your handler returns or serializes `page`.
 
-## Pick the example for your framework
+## What changes by framework
 
 Ktor creates its Canvas at application startup and composes in a coroutine route. Spring Boot supplies a Canvas bean; Micronaut supplies a Canvas through a singleton factory. Both inject the Canvas into suspending controllers. Spring includes `kotlinx-coroutines-reactor` for its coroutine support. Each application uses `runBlocking` only to construct the application Canvas at its synchronous setup boundary.
 
