@@ -39,8 +39,8 @@ Calling `withMosaic` twice on that Canvas executes the work separately. Use one 
 
 | Declaration                                       | Shares the original Tile's cache identity?  |
 | ------------------------------------------------- | ------------------------------------------- |
-| `val Alias = OrderTile`                           | Yes: the same instance                      |
-| `val Alias by OrderTile`                          | Yes: the same instance; first name retained |
+| `val Alias = CustomerTile`                        | Yes: the same instance                      |
+| `val Alias by CustomerTile`                       | Yes: the same instance; first name retained |
 | Another `singleTile { ... }` with equivalent code | No: a new Tile instance                     |
 | The same Tile used in another Mosaic              | No: a separate Mosaic cache                 |
 
@@ -63,14 +63,14 @@ A repeated composition in the same Mosaic sees its retained failed result. Repea
 Use `by` to bind a property name to a reusable Tile. All four factories support this syntax:
 
 ```kotlin
-val OrderTile by singleTile { source<OrderService>().getOrder(source(OrderKey)) }
-val Products by multiTile<String, Product> { ids -> source<ProductService>().getProducts(ids.toList()) }
-val PerKey by perKeyTile<String, Product> { id -> source<ProductService>().getProducts(listOf(id)).getValue(id) }
-val Chunked by chunkedMultiTile<String, Product>(50) { ids -> source<ProductService>().getProducts(ids) }
+val CustomerTile by singleTile { source<CustomerService>().getCustomer(source(CustomerId)) }
+val Products by multiTile<String, Product?> { ids -> source<CatalogService>().getProducts(ids) }
+val PerKey by perKeyTile<String, Product?> { id -> source<CatalogService>().getProducts(setOf(id)).getValue(id) }
+val Chunked by chunkedMultiTile<String, Product?>(50) { ids -> source<CatalogService>().getProducts(ids.toSet()) }
 ```
 
-`OrderTile.name` is `"OrderTile"`. Top-level, member, and local delegated properties bind a name and return the same Tile instance on every read.
+`CustomerTile.name` is `"CustomerTile"`. Top-level, member, and local delegated properties bind a name and return the same Tile instance on every read.
 
-The first delegated name is retained: `val Alias by OrderTile` shares the same instance and keeps the name `"OrderTile"`. An ordinary alias using `=` also shares its instance and name. Names are read-only labels for diagnostics and tracing; they are not unique identifiers and do not change caching or equality. The [OpenTelemetry adapter](/guides/tracing/) uses them as span names.
+The first delegated name is retained: `val Alias by CustomerTile` shares the same instance and keeps the name `"CustomerTile"`. An ordinary alias using `=` also shares its instance and name. Names are read-only labels for diagnostics and tracing; they are not unique identifiers and do not change caching or equality. The [OpenTelemetry adapter](/guides/tracing/) uses them as span names.
 
-A Tile created with `val OrderTile = singleTile { ... }` has `name == null` until it is used as a delegate. The optional compiler plugin does not assign runtime names. For analysis of delegated declarations, see the [compiler's supported boundaries](https://github.com/BuildMosaic/Mosaic/blob/main/mosaic-compiler-plugin/README.md#extraction-guarantees).
+A Tile created with `val CustomerTile = singleTile { ... }` has `name == null` until it is used as a delegate. The optional compiler plugin does not assign runtime names. For analysis of delegated declarations, see the [compiler's supported boundaries](https://github.com/BuildMosaic/Mosaic/blob/main/mosaic-compiler-plugin/README.md#extraction-guarantees).

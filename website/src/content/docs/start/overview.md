@@ -7,7 +7,7 @@ Mosaic is a Kotlin library that lets you build each part of an API response on i
 
 To build a product-page response, pricing needs to know whether the shopper is a member. Delivery and recommendations need their postal code. With Mosaic, each part can ask for the customer and share one lookup per request. Meanwhile, the reviews can load on their own.
 
-[Run the product-page example](https://github.com/BuildMosaic/Mosaic/tree/main/examples/product-page-example) to see the headphones price change from **$199.99 for a guest** to **$179.99 for a member**. In the demo, `?customer=member` selects the member fixture. You can also run the same example in [Spring Boot or Micronaut](/guides/frameworks/).
+[Run the product-page example](https://github.com/BuildMosaic/Mosaic/tree/main/examples/ktor-example) to see the headphones price change from **$199.99 for a guest** to **$179.99 for a member**. In the demo, `?customer=member` selects the member fixture. You can also run the same example in [Spring Boot or Micronaut](/guides/frameworks/).
 
 Here is the Kotlin that puts the response together. Each Tile handles one part of it:
 

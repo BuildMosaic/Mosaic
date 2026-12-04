@@ -88,7 +88,10 @@ for (const width of [1440, 1920, 1280, 820, 390, 430]) {
       await page.addInitScript(() => {
         window.mosaicLayoutShift = 0;
         new PerformanceObserver((list) => {
-          for (const entry of list.getEntries() as (PerformanceEntry & { hadRecentInput: boolean; value: number })[]) {
+          for (const entry of list.getEntries() as (PerformanceEntry & {
+            hadRecentInput: boolean;
+            value: number;
+          })[]) {
             if (!entry.hadRecentInput) window.mosaicLayoutShift += entry.value;
           }
         }).observe({ type: 'layout-shift', buffered: true });
@@ -99,9 +102,9 @@ for (const width of [1440, 1920, 1280, 820, 390, 430]) {
         await expect(page.locator('main, [role="main"]')).toBeVisible();
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         if (route === '/reference/analysis-configuration/') {
-          const registry = page
-            .getByRole('table')
-            .filter({ has: page.getByRole('columnheader', { name: 'ID', exact: true }) });
+          const registry = page.getByRole('table').filter({
+            has: page.getByRole('columnheader', { name: 'ID', exact: true }),
+          });
           if (await registry.evaluate((el) => el.scrollWidth > el.clientWidth)) {
             await registry.focus();
             await expect(registry).toBeFocused();
@@ -257,7 +260,7 @@ test('homepage navigation, theme persistence, skip link, code copy, and anchor',
   await page.goto('/');
   await expect(page.getByRole('link', { name: 'Run the product-page example' })).toHaveAttribute(
     'href',
-    'https://github.com/BuildMosaic/Mosaic/tree/main/examples/product-page-example',
+    'https://github.com/BuildMosaic/Mosaic/tree/main/examples/ktor-example',
   );
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();

@@ -11,7 +11,7 @@ await mkdir(`${publicDir}brand`, { recursive: true });
 for (const asset of ['mosaic-mark.svg', 'mosaic-lockup-light.svg', 'mosaic-lockup-dark.svg']) {
   await cp(`${root}assets/${asset}`, `${publicDir}brand/${asset}`);
 }
-await cp(`${root}.github/images/order-architecture.png`, `${publicDir}order-architecture.png`);
+await cp(`${root}.github/images/product-page-architecture.svg`, `${publicDir}product-page-architecture.svg`);
 const apiSource = `${root}build/dokka/html`;
 if (process.argv.includes('--api')) {
   await access(`${apiSource}/index.html`);

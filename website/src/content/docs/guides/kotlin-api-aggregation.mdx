@@ -18,9 +18,9 @@ A product-page endpoint needs product details, a price, availability, reviews, a
 from several services, and more than one branch needs the same customer. Mosaic lets each part of the response ask for
 its own dependencies while sharing repeated work within the request.
 
-[Run the product-page example](https://github.com/BuildMosaic/Mosaic/tree/main/examples/product-page-example) with Ktor
-and in-memory data. You don't need any external accounts. In an application, service methods can call your existing
-backend APIs. Mosaic handles composition; your clients still own HTTP requests, timeouts, and retries.
+[Run the product-page example](https://github.com/BuildMosaic/Mosaic/tree/main/examples/ktor-example) with Ktor and
+in-memory data. You don't need any external accounts. In an application, service methods can call your existing backend
+APIs. Mosaic handles composition; your clients still own HTTP requests, timeouts, and retries.
 
 If you are new to the library, complete the [Quick Start](/start/quick-start/) first. The snippets below use the
 product-page example's models, service bindings, and Tile declarations.
@@ -180,7 +180,7 @@ the request and cancels unfinished work. See [concurrent work](/concepts/concurr
 From the repository root, using JDK 21, start the Ktor example:
 
 ```bash
-./gradlew -p examples :product-page-example:run
+./gradlew -p examples :ktor-example:run
 ```
 
 In a second terminal, request the product page:
@@ -194,6 +194,6 @@ cards. To see the $199.99 guest price, run the same request without the query pa
 response, not production network performance or the timing of individual branches.
 
 Test composition separately from HTTP. The
-[product Tile tests](https://github.com/BuildMosaic/Mosaic/blob/main/examples/product-page-example/src/test/kotlin/org/buildmosaic/example/product/ProductTileTest.kt)
+[product Tile tests](https://github.com/BuildMosaic/Mosaic/blob/main/examples/ktor-example/src/test/kotlin/org/buildmosaic/example/product/ProductTileTest.kt)
 replace dependencies or supply recording services to check how individual parts of the response are assembled. Use the
 [testing guide](/guides/testing/) to test the success and failure cases that matter for your response.

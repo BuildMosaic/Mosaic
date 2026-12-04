@@ -7,7 +7,7 @@ A product page needs more than a catalog lookup. The shopper needs a price, a de
 From the repository root, start the Ktor server. The example uses a Java 21 toolchain and local fixtures, so there are no external services to set up.
 
 ```sh
-./gradlew -p examples :product-page-example:run
+./gradlew -p examples :ktor-example:run
 ```
 
 In another terminal:
@@ -47,5 +47,5 @@ The [Spring Boot](../spring-example) and [Micronaut](../micronaut-example) versi
 [`ProductTileTest.kt`](src/test/kotlin/org/buildmosaic/example/product/ProductTileTest.kt) shows how to test a Tile with `mosaic-test`. [`ProductPageTest.kt`](src/test/kotlin/org/buildmosaic/example/product/ProductPageTest.kt) exercises the endpoint and uses a test fixture to put the same product in both branches.
 
 ```sh
-./gradlew -p examples :product-page-example:test
+./gradlew -p examples :ktor-example:test
 ```

@@ -65,21 +65,21 @@ Supply a result map for requested keys, then test the consumer's calculation:
 import org.buildmosaic.core.multiTile
 
 @Test
-fun `total sums mocked prices for requested SKUs`() = runTest {
+fun `total sums mocked prices for selected products`() = runTest {
   val pricingTile = multiTile<String, Int> { error("External service") }
   val totalTile = singleTile {
-    compose(pricingTile, listOf("SKU1", "SKU2")).values.sum()
+    compose(pricingTile, listOf("headphones-123", "case-456")).values.sum()
   }
 
   mosaicBuilder()
-    .withMockTile(pricingTile, mapOf("SKU1" to 100, "SKU2" to 250))
+    .withMockTile(pricingTile, mapOf("headphones-123" to 100, "case-456" to 250))
     .withMosaic {
       assertEquals(totalTile, 350)
     }
 }
 ```
 
-This verifies composition with mocked prices, not batching efficiency. To verify a Tile's batching behavior, leave that MultiTile real, provide a recording service fake through Canvas, and assert which keys reach the service. See the checked-in [ProductsByIdTile tests](https://github.com/BuildMosaic/Mosaic/blob/runtime-1.0.0/examples/tile-library/src/test/kotlin/org/buildmosaic/library/tile/ProductsByIdTileTest.kt) for examples of exercising the real MultiTile.
+This verifies composition with mocked prices, not batching efficiency. To verify a Tile's batching behavior, leave that MultiTile real, provide a recording service fake through Canvas, and assert which keys reach the service. The [product-page tests](https://github.com/BuildMosaic/Mosaic/blob/main/examples/ktor-example/src/test/kotlin/org/buildmosaic/example/product/ProductTileTest.kt) keep `PricesTile` real and assert which keys and membership status reach a fake pricing service.
 
 ## Verify exception propagation
 
@@ -143,4 +143,4 @@ A custom provider can use `source` and compose dependencies. For a MultiTile, re
 | `assertThrows(tile, ExceptionType::class)`                   | Tile throws the expected exception type          |
 | `assertThrows(multiTile, listOf(key), ExceptionType::class)` | MultiTile throws for the requested keys          |
 
-Inside `withMosaic`, use `compose(...)`, `composeAsync(...)`, and `canvas` with ordinary Kotlin test assertions for custom checks. Producer work belongs to this execution: cancelling one waiter preserves shared work, while enclosing coroutine cancellation cancels unfinished producers. Normal or exceptional block exit cancels speculative work and waits for producer and attached-child cleanup. No explicit shutdown is needed. See the runnable [order example tests](https://github.com/BuildMosaic/Mosaic/tree/runtime-1.0.0/examples/tile-library/src/test/kotlin/org/buildmosaic/library/tile) for response composition, request inputs, and real Tile behavior.
+Inside `withMosaic`, use `compose(...)`, `composeAsync(...)`, and `canvas` with ordinary Kotlin test assertions for custom checks. Producer work belongs to this execution: cancelling one waiter preserves shared work, while enclosing coroutine cancellation cancels unfinished producers. Normal or exceptional block exit cancels speculative work and waits for producer and attached-child cleanup. No explicit shutdown is needed. See the [product-page tests](https://github.com/BuildMosaic/Mosaic/blob/main/examples/ktor-example/src/test/kotlin/org/buildmosaic/example/product/ProductTileTest.kt) for runnable examples.

@@ -1,23 +1,18 @@
 plugins {
   kotlin("jvm")
-  kotlin("plugin.serialization") version "2.4.21"
   application
 }
 
-val mosaicVersion: String by rootProject.extra
+val mosaicVersion = rootProject.extra["mosaicVersion"] as String
+val ktorVersion = "2.3.12"
 
 dependencies {
-  implementation(project(":tile-library"))
+  implementation(project(":product-page"))
   implementation("org.buildmosaic:mosaic-core:$mosaicVersion")
-  implementation("io.ktor:ktor-server-core:2.3.12")
-  implementation("io.ktor:ktor-server-netty:2.3.12")
-  implementation("io.ktor:ktor-server-content-negotiation:2.3.12")
-  implementation("io.ktor:ktor-serialization-kotlinx-json:2.3.12")
-  implementation("io.ktor:ktor-server-status-pages:2.3.12")
+  implementation("io.ktor:ktor-server-netty:$ktorVersion")
   implementation(libs.kotlinx.serialization.json)
   implementation(libs.kotlinx.coroutines.core)
-  testImplementation("io.ktor:ktor-server-tests:2.3.12")
-  testImplementation("io.ktor:ktor-client-content-negotiation:2.3.12")
+  testImplementation("io.ktor:ktor-server-test-host:$ktorVersion")
   testImplementation(kotlin("test"))
   testImplementation("org.buildmosaic:mosaic-test:$mosaicVersion")
   testImplementation(libs.kotlinx.coroutines.test)
@@ -32,5 +27,5 @@ tasks.withType<Test> {
 }
 
 application {
-  mainClass.set("org.buildmosaic.ktor.orders.KtorExampleApplicationKt")
+  mainClass.set("org.buildmosaic.example.product.ApplicationKt")
 }
