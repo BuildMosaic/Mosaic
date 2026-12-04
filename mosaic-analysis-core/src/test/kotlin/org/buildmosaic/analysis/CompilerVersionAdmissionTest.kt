@@ -21,8 +21,7 @@ class CompilerVersionAdmissionTest {
       mapOf(
         "2.3.0" to listOf("2.2.0", "2.2.99", "2.3.0", "2.3.19"),
         "2.3.20" to listOf("2.3.20", "2.3.99"),
-        "2.4.20" to listOf("2.4.0", "2.4.99"),
-        "2.5.0" to listOf("2.5.0", "2.5.99"),
+        "2.4.20" to listOf("2.4.0", "2.4.99", "2.5.0", "2.5.99"),
       )
     versions.forEach { (api, compilers) ->
       compilers.forEach { compiler ->
