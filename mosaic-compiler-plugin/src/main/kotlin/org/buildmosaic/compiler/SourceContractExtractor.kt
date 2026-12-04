@@ -74,6 +74,7 @@ import org.jetbrains.kotlin.ir.expressions.IrLocalDelegatedPropertyReference
 import org.jetbrains.kotlin.ir.expressions.IrLoop
 import org.jetbrains.kotlin.ir.expressions.IrPropertyReference
 import org.jetbrains.kotlin.ir.expressions.IrReturn
+import org.jetbrains.kotlin.ir.expressions.IrRichPropertyReference
 import org.jetbrains.kotlin.ir.expressions.IrSetField
 import org.jetbrains.kotlin.ir.expressions.IrSetValue
 import org.jetbrains.kotlin.ir.expressions.IrSpreadElement
@@ -547,12 +548,11 @@ internal class SourceContractExtractor(
       call.symbol.owner.parameters.forEach { parameter ->
         call.arguments[parameter]?.let { argument ->
           // Kotlin creates these unbound references for delegation; their accessors do not run.
-          val delegateReference =
-            isTileDelegate(call) && parameter.name.asString() == "property" &&
-              (argument is IrPropertyReference || argument is IrLocalDelegatedPropertyReference)
+          val delegateReference = isTileDelegate(call) && parameter.name.asString() == "property"
           actuals[parameter] =
             if (delegateReference) {
-              evaluatedChildren(argument).forEach(::evaluate)
+              val captures = (argument as? IrRichPropertyReference)?.boundValues ?: evaluatedChildren(argument)
+              captures.forEach(::evaluate)
               Value()
             } else {
               evaluate(argument)
@@ -906,6 +906,7 @@ internal class SourceContractExtractor(
       when (val property = call.argument("property")) {
         is IrPropertyReference -> property.origin == IrStatementOrigin.PROPERTY_REFERENCE_FOR_DELEGATE
         is IrLocalDelegatedPropertyReference -> property.origin == IrStatementOrigin.PROPERTY_REFERENCE_FOR_DELEGATE
+        is IrRichPropertyReference -> property.origin == IrStatementOrigin.PROPERTY_REFERENCE_FOR_DELEGATE
         else -> false
       }
     if (!generatedReference) return false
