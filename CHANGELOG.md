@@ -3,6 +3,13 @@
 Significant user-facing changes to Mosaic are documented here. Earlier versions
 predate this maintained changelog; their release history is not reconstructed here.
 
+## [analysis-1.1.1] - 2026-12-04
+
+### Fixed
+
+- Analysis recognizes delegated Tiles on Kotlin 2.5.0 without changing how
+  missing dependencies and unresolved calls are reported.
+
 ## [analysis-1.1.0] - 2026-11-28
 
 ### Fixed
