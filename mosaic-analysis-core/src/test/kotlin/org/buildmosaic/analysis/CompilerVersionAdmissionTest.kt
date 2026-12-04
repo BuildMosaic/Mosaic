@@ -10,7 +10,7 @@ class CompilerVersionAdmissionTest {
     CompilerVersionAdmission.requireSupported("2.4.99")
     CompilerVersionAdmission.requireSupported("2.4.99-release-123")
     assertEquals("2.4.20", CompilerVersionAdmission.compilerApi("2.4.99"))
-    for (version in listOf("2.5.0", "999.0.0", "2.4.20-RC1", "2.4.+", "02.4.20", "")) {
+    for (version in listOf("2.6.0", "999.0.0", "2.4.20-RC1", "2.4.+", "02.4.20", "")) {
       assertFailsWith<IllegalArgumentException> { CompilerVersionAdmission.requireSupported(version) }
     }
   }
@@ -22,6 +22,7 @@ class CompilerVersionAdmissionTest {
         "2.3.0" to listOf("2.2.0", "2.2.99", "2.3.0", "2.3.19"),
         "2.3.20" to listOf("2.3.20", "2.3.99"),
         "2.4.20" to listOf("2.4.0", "2.4.99"),
+        "2.5.0" to listOf("2.5.0", "2.5.99"),
       )
     versions.forEach { (api, compilers) ->
       compilers.forEach { compiler ->
@@ -41,7 +42,7 @@ class CompilerVersionAdmissionTest {
       }
     }
     assertFailsWith<IllegalArgumentException> { CompilerVersionAdmission.artifactId("unknown") }
-    for (version in listOf("2.1.99", "2.5.0", "3.0.0", "999.0.0")) {
+    for (version in listOf("2.1.99", "2.6.0", "3.0.0", "999.0.0")) {
       assertFailsWith<IllegalStateException> { CompilerVersionAdmission.compilerApi(version) }
     }
   }
