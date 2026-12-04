@@ -69,8 +69,11 @@ stable Kotlin publication. Analysis Runtime minima inherit the previous Analysis
 release and the maximum defaults to the latest Runtime. For the first Analysis,
 minima come from the oldest Runtime and the latest Runtime's Kotlin minimum.
 Explicit bounds are never narrowed to make verification pass. Checks use the
-Runtime/Analysis Kotlin intersections. A Runtime release may extend existing
-Analysis Runtime ranges; failed optional extensions retain their previous bounds.
+Runtime/Analysis Kotlin intersections. If a claimed Kotlin version has no
+certified Runtime in the selected range, the Analysis release also verifies
+the published Runtime prerequisite before recording either result.
+A Runtime release may extend existing Analysis Runtime ranges; failed optional
+extensions retain their previous bounds.
 An empty intersection does not extend a range.
 
 ## Daily Kotlin maintenance
@@ -79,7 +82,9 @@ An empty intersection does not extend a range.
 publication timestamp, including new patches on older minor families. Routine
 checks retain the rolling 18-month window from each family's first stable release.
 The workflow selects affected published releases and runs the same consumer
-checks. A passing batch atomically updates ranges and `kotlin-checkpoint.txt`.
+checks for those Kotlin publications only. A passing batch atomically updates
+ranges and `kotlin-checkpoint.txt`. Once a newer Analysis release has verified
+a Kotlin version, older releases do not need to add support for it.
 A failed batch raises an issue and leaves both unchanged. Publications outside
 the window are skipped, while their publication checkpoint is processed.
 Releases and maintenance share the `mosaic-compatibility` Actions concurrency queue.

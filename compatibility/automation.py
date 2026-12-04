@@ -158,13 +158,25 @@ def plan(train, release, requested, retry):
                 if overlap and '-' not in release:
                     interval['maxRuntime'] = max(interval['maxRuntime'], release, key=version)
         else:
-            for runtime, interval in data['runtime'].items():
-                if within(policy, runtime, 'Runtime'):
-                    for kotlin in selected:
-                        if within(interval, kotlin):
-                            add(runtime, release, kotlin)
-            if not matrix:
-                raise ValueError('Analysis policy has no Runtime/Kotlin intersection to verify')
+            runtimes = {r: deepcopy(interval) for r, interval in data['runtime'].items()
+                        if within(policy, r, 'Runtime')}
+            for kotlin in selected:
+                covered = [r for r, interval in runtimes.items() if within(interval, kotlin)]
+                if not covered:
+                    # Verify the Runtime prerequisite when Analysis is first to add a compiler.
+                    prior = compilers[:compilers.index(kotlin)]
+                    eligible = [r for r, interval in runtimes.items()
+                                if prior and interval['maxKotlin'] == prior[-1]]
+                    if not eligible:
+                        raise ValueError(f'No Runtime can be certified for Kotlin {kotlin} without a gap')
+                    runtime = max(eligible, key=version)
+                    add(runtime, '-', kotlin)
+                    runtimes[runtime]['maxKotlin'] = kotlin
+                    covered = [runtime]
+                for runtime in covered:
+                    add(runtime, release, kotlin)
+            if '-' not in release:
+                data['runtime'].update(runtimes)
         if '-' not in release:
             data[train][release] = policy
         pending = True
@@ -193,8 +205,10 @@ def plan(train, release, requested, retry):
                 if follows(interval):
                     add(runtime, '-', kotlin)
                     interval['maxKotlin'] = max(interval['maxKotlin'], kotlin, key=version)
+            # Already verified support need not be added retroactively to older Analysis.
+            certified = max((version(a) for a, i in before['analysis'].items() if within(i, kotlin)), default=())
             for analysis, interval in data['analysis'].items():
-                if follows(interval):
+                if follows(interval) and (within(interval, kotlin) or version(analysis) >= certified):
                     overlaps = [r for r, coverage in data['runtime'].items()
                                 if within(interval, r, 'Runtime') and within(coverage, kotlin)]
                     for runtime in overlaps:
