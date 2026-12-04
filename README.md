@@ -18,7 +18,7 @@ Mosaic is a Kotlin library for composing backend responses. Start with what your
 endpoint returns, then define how to get each piece. Mosaic runs independent
 work concurrently and reuses results across the response.
 
-[Run the product-page example](examples/product-page-example) with Ktor and local demo data.
+[Run the product-page example](examples/ktor-example) with Ktor and local demo data.
 
 ## 🚀 **Why Mosaic?**
 
@@ -188,7 +188,7 @@ serialization, and server lifecycle. The same product-page composition runs behi
 example applications:
 
 - **[Spring Boot](examples/spring-example)** — Controllers and application Canvas configuration
-- **[Ktor](examples/product-page-example)** — Coroutine route handlers
+- **[Ktor](examples/ktor-example)** — Coroutine route handlers
 - **[Micronaut](examples/micronaut-example)** — Controllers and dependency injection
 
 [Run an example →](https://BuildMosaic.org/guides/frameworks/)
@@ -212,7 +212,7 @@ fun `offers join products and prices by key`() = runTest {
 
 Products, prices, and expected offers are fixture values; the real
 `ProductOffersTile` joins them by product ID. See the
-[example tests](examples/product-page-example/src/test/kotlin/org/buildmosaic/example/product/ProductTileTest.kt)
+[example tests](examples/ktor-example/src/test/kotlin/org/buildmosaic/example/product/ProductTileTest.kt)
 and the [testing guide](https://BuildMosaic.org/guides/testing/).
 
 ## 🗺️ **Your Code, Your Architecture**
@@ -220,15 +220,13 @@ and the [testing guide](https://BuildMosaic.org/guides/testing/).
 Your Tile graph is already an architecture model. The optional analysis plugin
 can turn it into documentation—there's no separate graph to keep in sync by hand.
 
-```bash
-./gradlew mosaicGraph
-```
+[Set up the Analysis plugin →](https://BuildMosaic.org/guides/analysis/#install-the-plugin)
 
-<img src=".github/images/order-architecture.png" width="660" alt="OrderPageTile composes summary and logistics. The summary reaches customer, order, line items, products, and pricing; three branches share OrderTile.">
+<img src=".github/images/product-page-architecture.svg" width="660" alt="The product page composes independent Tiles for product details, offers, availability, reviews, and recommendations. Three paths reach CustomerTile.">
 
-*A separate order example, derived from `mosaicGraph` output.*
+*Selected product-page Tile dependencies, distilled from `mosaicGraph` output.*
 
-Open `build/reports/mosaic-analysis/graph.md` for the full Markdown and Mermaid
+After running `mosaicGraph`, open `build/reports/mosaic-analysis/graph.md` for the full Markdown and Mermaid
 graph, including what each Tile needs from Canvas and where it's bound. The plugin
 can discover application entry points when safe and follow Tile dependencies
 across modules.
@@ -238,8 +236,6 @@ from paths it can't verify. Analysis selects the appropriate compiler integratio
 automatically for its [supported Kotlin versions](https://BuildMosaic.org/reference/compatibility/).
 Runtime composition doesn't depend on it. The graph shows static relationships, not runtime traces.
 Automatic verification does not infer framework-managed request entry points or dependency injection.
-
-[Set up architecture reports and verification →](https://BuildMosaic.org/guides/analysis/)
 
 ## 🔍 **See the Work That Ran**
 

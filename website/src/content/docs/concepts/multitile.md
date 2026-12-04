@@ -3,19 +3,19 @@ title: 'MultiTile and keyed work'
 description: 'Reuse overlapping keys and compose batched or individual fetches through one API.'
 ---
 
-A `MultiTile<K, V>` produces values for requested keys. Choose a fetch strategy; consumers keep the same composition API. These excerpts use the order example's services and models:
+A `MultiTile<K, V>` produces values for requested keys. Choose a fetch strategy; consumers keep the same composition API. These excerpts use the product-page example’s catalog service:
 
 ```kotlin
-val PricingBySkuTile by multiTile<String, Price> { skus ->
-  source<PricingService>().getPrices(skus.toList())
+val ProductsTile by multiTile { ids: Set<String> ->
+  source<CatalogService>().getProducts(ids)
 }
 
-val PerKeyProductsTile by perKeyTile<String, Product> { productId ->
-  source<ProductService>().getProducts(listOf(productId)).getValue(productId)
+val PerKeyProductsTile by perKeyTile<String, Product?> { productId ->
+  source<CatalogService>().getProducts(setOf(productId)).getValue(productId)
 }
 
-val ChunkedProductsTile by chunkedMultiTile<String, Product>(batchSize = 50) { ids ->
-  source<ProductService>().getProducts(ids)
+val ChunkedProductsTile by chunkedMultiTile<String, Product?>(batchSize = 50) { ids ->
+  source<CatalogService>().getProducts(ids.toSet())
 }
 ```
 
@@ -34,11 +34,11 @@ Each key retains its own terminal success or failure. A partial bulk map publish
 | `compose(tile, key)`       | `V` (suspends until available)                    |
 | `composeAsync(tile, key)`  | `Deferred<V>`                                     |
 
-Await a map entry with `pending.getValue(key).await()`, or all entries with `pending.mapValues { (_, value) -> value.await() }` in suspending code. The [LineItems example](/concepts/tiles/) preserves order by iterating `order.items`; do not rely on the result map's iteration order.
+Await a map entry with `pending.getValue(key).await()`, or all entries with `pending.mapValues { (_, value) -> value.await() }` in suspending code. The [recommendations example](/concepts/tiles/#compose-a-dynamic-dependency-graph) preserves ranking by iterating the original IDs.
 
 ## Preserve domain order
 
-A result map associates keys with values; it is not the ordering of your response. Iterate the original request or domain model to preserve order and repeated references. In the line-item example, `order.items` determines output order even when multiple items refer to the same product.
+A result map associates keys with values; it is not the ordering of your response. Iterate the original request or domain model to preserve order and repeated references. In the product-page example, the ranked IDs determine output order even when an ID appears more than once.
 
 ## Observe the actual calls
 

@@ -90,7 +90,7 @@ const description =
               </a>
             </div>
             <p>
-              <a class="text-link" href="https://github.com/BuildMosaic/Mosaic/tree/main/examples/product-page-example">
+              <a class="text-link" href="https://github.com/BuildMosaic/Mosaic/tree/main/examples/ktor-example">
                 Run the product-page example <Arrow external />
               </a>
             </p>
@@ -195,11 +195,11 @@ const description =
           <Code code={example('ProductsTile')} lang="kotlin" title="ProductPageTiles.kt" />
           <div class="key-reuse">
             <div>
-              <span>First request</span>
+              <span>First call</span>
               <code>headphones-123</code>
             </div>
             <div>
-              <span>Next request</span>
+              <span>Second call</span>
               <code class="reused">
                 headphones-123 <small>reused</small>
               </code>
@@ -229,25 +229,24 @@ const description =
               </p>
             </div>
             <div class="architecture-command">
-              <Code code="./gradlew mosaicGraph" lang="bash" />
-              <a class="text-link" href="/guides/analysis/">
-                Generate architecture reports <Arrow />
+              <a class="text-link" href="/guides/analysis/#install-the-plugin">
+                Set up the Analysis plugin <Arrow />
               </a>
             </div>
           </div>
           <figure class="architecture-figure">
-            <a href="/order-architecture.png" aria-label="View the full-size order architecture graph">
+            <a href="/product-page-architecture.svg" aria-label="View the full-size product-page architecture graph">
               <img
-                src="/order-architecture.png"
-                width="1364"
-                height="1280"
+                src="/product-page-architecture.svg"
+                width="740"
+                height="553"
                 loading="lazy"
-                alt="Generated architecture for a separate order example: three branches share the same order lookup."
+                alt="Product-page Tile dependencies: pricing, availability, and recommendation lookup all reach CustomerTile."
               />
             </a>
             <figcaption>
-              <a href="/order-architecture.png">View full-size graph</a>. A separate order example, derived from real{' '}
-              <code>mosaicGraph</code> output. Static dependencies, not runtime timing or batch boundaries.
+              <a href="/product-page-architecture.svg">View full-size graph</a>. Selected dependencies from the
+              product-page <code>mosaicGraph</code> report. Static dependencies, not runtime timing or batch boundaries.
             </figcaption>
           </figure>
         </div>
@@ -363,7 +362,7 @@ const description =
             <small>Controllers + Canvas</small>
             <Arrow external />
           </a>
-          <a href="https://github.com/BuildMosaic/Mosaic/tree/main/examples/product-page-example">
+          <a href="https://github.com/BuildMosaic/Mosaic/tree/main/examples/ktor-example">
             <span>Ktor</span>
             <small>Coroutine route handlers</small>
             <Arrow external />

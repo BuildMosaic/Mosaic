@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="553" viewBox="0 0 740 553" role="img" aria-labelledby="title description">
+  <title id="title">Product-page Tile dependencies</title>
+  <desc id="description">Selected Tile dependencies from the product-page library. Availability, prices, and recommendation lookup all depend on CustomerTile. MultiTiles are shown in gold.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 8 4 L 0 8 Z" fill="#87a9d3"/>
+    </marker>
+    <marker id="shared-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M 0 0 L 8 4 L 0 8 Z" fill="#9ecbff"/>
+    </marker>
+  </defs>
+  <rect width="740" height="553" rx="14" fill="#0d192a"/>
+  <g fill="none" stroke="#87a9d3" stroke-width="1.6" marker-end="url(#arrow)">
+    <path d="M 308 94 C 270 117 128 117 128 153"/>
+    <path d="M 368 94 V 144"/>
+    <path d="M 433 94 C 474 117 612 117 612 153"/>
+    <path d="M 508 183 H 476"/>
+    <path d="M 319 222 C 311 255 157 251 157 289"/>
+    <path d="M 368 222 V 289"/>
+    <path d="M 612 213 C 612 245 601 264 601 298"/>
+    <path d="M 94 213 C 94 248 38 245 38 292 V 377 C 38 432 269 421 295 461" stroke="#9ecbff" stroke-width="2" marker-end="url(#shared-arrow)"/>
+    <path d="M 368 367 V 461" stroke="#9ecbff" stroke-width="2" marker-end="url(#shared-arrow)"/>
+    <path d="M 601 358 C 601 413 481 413 446 461" stroke="#9ecbff" stroke-width="2" marker-end="url(#shared-arrow)"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle" dominant-baseline="middle">
+    <rect x="240" y="28" width="260" height="66" rx="10" fill="#216cce" stroke="#6aaeff" stroke-width="2.2"/>
+    <text x="370" y="61" fill="#ffffff" font-size="27">ProductPageTile</text>
+    <rect x="24" y="153" width="208" height="60" rx="10" fill="#142d4e" stroke="#4a8de1" stroke-width="2.2"/>
+    <text x="128" y="183" fill="#f2f7ff" font-size="23">AvailabilityTile</text>
+    <rect x="260" y="144" width="216" height="78" rx="10" fill="#392d1c" stroke="#ffb344" stroke-width="2.2"/>
+    <text x="368" y="174" fill="#ffe0a7" font-size="23">ProductOffersTile</text>
+    <text x="368" y="199" fill="#ffe0a7" font-size="15">MultiTile</text>
+    <rect x="508" y="153" width="208" height="60" rx="10" fill="#142d4e" stroke="#4a8de1" stroke-width="2.2"/>
+    <text x="612" y="183" fill="#f2f7ff" font-size="20">RecommendationsTile</text>
+    <rect x="62" y="289" width="190" height="78" rx="10" fill="#392d1c" stroke="#ffb344" stroke-width="2.2"/>
+    <text x="157" y="319" fill="#ffe0a7" font-size="23">ProductsTile</text>
+    <text x="157" y="344" fill="#ffe0a7" font-size="15">MultiTile</text>
+    <rect x="278" y="289" width="180" height="78" rx="10" fill="#392d1c" stroke="#ffb344" stroke-width="2.2"/>
+    <text x="368" y="319" fill="#ffe0a7" font-size="23">PricesTile</text>
+    <text x="368" y="344" fill="#ffe0a7" font-size="15">MultiTile</text>
+    <rect x="485" y="298" width="232" height="60" rx="10" fill="#142d4e" stroke="#4a8de1" stroke-width="2.2"/>
+    <text x="601" y="328" fill="#f2f7ff" font-size="20">RecommendationIdsTile</text>
+    <rect x="248" y="461" width="244" height="60" rx="10" fill="#142d4e" stroke="#6aaeff" stroke-width="2.2"/>
+    <text x="370" y="491" fill="#f2f7ff" font-size="23">CustomerTile</text>
+  </g>
+</svg>

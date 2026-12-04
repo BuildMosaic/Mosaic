@@ -221,7 +221,7 @@ Evidence panels remain source-driven. Homepage Kotlin snippets are imported from
 
 ### Reuse keys and shared producers
 
-Keys are technical identifiers, not action chips. Small monospace keys use semantic panel fill, one-pixel borders, recorded reuse-key padding, and blue border emphasis for the reused key. A shared producer uses orange/navy and the recorded padding; two blue branches converge into it. Keep the diagram static and label what is actually shared. The composition SVG has a title and description; the narrow version uses six outlined HTML nodes and decorative SVG arrows on a CSS grid. Three separate arrows enter the orange OrderTile, annotated “3 callers · 1 execution”; the diagram’s accessible description names the dependencies and request-scoped reuse.
+Keys are technical identifiers, not action chips. Small monospace keys use semantic panel fill, one-pixel borders, recorded reuse-key padding, and blue border emphasis for the reused key. A shared producer uses orange/navy and the recorded padding; two blue branches converge into it. Keep the diagram static and label what is actually shared. The composition SVG has a title and description; the narrow version uses HTML nodes and decorative SVG arrows on a CSS grid. Pricing, delivery, and recommendations point to the orange CustomerTile; the diagram’s accessible description names the dependencies and request-scoped reuse.
 
 ### Evidence tables and framework rows
 

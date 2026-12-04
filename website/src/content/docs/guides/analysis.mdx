@@ -45,11 +45,11 @@ Open `build/reports/mosaic-analysis/graph.md`. The Markdown contains Mermaid rel
 requirements, bindings, and selected dependency contracts. APPLICATION reports also focus on each analysis root and
 include analyzer findings.
 
-![Generated order architecture: page to summary and logistics, with three branches sharing OrderTile and keyed products and pricing below line items.](/order-architecture.png)
+![Product-page Tile dependencies: pricing, availability, and recommendation lookup all reach CustomerTile.](/product-page-architecture.svg)
 
-This order graph is derived from real `mosaicGraph` output. It shows possible static dependencies. It does not show
-runtime order, duration, execution counts, cache occupancy, or exact MultiTile batches. Use [tracing](/guides/tracing/)
-for work that actually executed.
+This view shows selected Tile dependencies from the shared product-page library’s `mosaicGraph` report. It does not
+verify HTTP handlers or show runtime order, duration, execution counts, cache occupancy, or exact MultiTile batches. Use
+[tracing](/guides/tracing/) for work that actually executed.
 
 The graph overview makes no verification claim. Unknown and missing requirements remain visible without making graph
 generation fail; invalid roots, summaries, and conflicting declaration owners fail. You can commit a generated Markdown

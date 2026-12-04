@@ -34,7 +34,7 @@ asynchronous.
 ## Configure tracing
 
 Configure it once on your application Canvas. `openTelemetry` below is your application's configured `OpenTelemetry`
-instance:
+instance. The service bindings come from the product-page example:
 
 ```kotlin
 import org.buildmosaic.core.injection.canvas
@@ -43,12 +43,18 @@ import org.buildmosaic.opentelemetry.tracing
 
 val applicationCanvas = canvas {
   tracing { openTelemetry }
-  instance(orderService)
+  instance(services.catalog)
+  instance(services.customers)
+  instance(services.pricing)
+  instance(services.delivery)
+  instance(services.reviews)
+  instance(services.recommendations)
 }
 
 val page = applicationCanvas.withLayer {
-  instance(OrderKey, orderId)
-}.withMosaic { compose(OrderPageTile) }
+  instance(ProductId, productId)
+  instance(CustomerId, customerId)
+}.withMosaic { compose(ProductPageTile) }
 ```
 
 Child Canvases inherit tracing. The provider factory runs once during Canvas setup; a duplicate installation fails
@@ -78,7 +84,7 @@ are accepted.
 | Composed producer, including cached work | A dependency link to its actual execution identity                                        |
 | Unresolved producer                      | A subscription adds the dependency link when its identity becomes available               |
 
-Use `val OrderTile by singleTile { ... }` to give executions a useful name. Names are labels, not cache identities;
+Use `val CustomerTile by singleTile { ... }` to give executions a useful name. Names are labels, not cache identities;
 aliases preserve the first bound name. Ordinary `=` declarations use the generic fallback until delegated.
 
 Repeated cache reads create no new spans. Multiple reservation groups produced by one batch link to that same batch

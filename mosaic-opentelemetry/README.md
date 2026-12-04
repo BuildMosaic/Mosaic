@@ -26,7 +26,7 @@ val applicationCanvas = canvas {
 inherit tracing. Use `tracing()` with an already registered global provider;
 setup fails if none is registered. Closing a Canvas does not shut down telemetry.
 
-Execution spans use delegated property names such as `val OrderTile by singleTile`.
+Execution spans use delegated property names such as `val CustomerTile by singleTile`.
 Cache reads create no spans. Links describe shared dependencies and batch callers.
 Automatic telemetry excludes keys, values, request IDs, and exception contents.
 Callbacks run synchronously and must return promptly; use an asynchronous export
