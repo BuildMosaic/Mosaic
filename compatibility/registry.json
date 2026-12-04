@@ -2,7 +2,7 @@
   "runtime": {
     "1.0.0": {
       "minKotlin": "2.2.0",
-      "maxKotlin": "2.4.21"
+      "maxKotlin": "2.5.0"
     },
     "1.1.0": {
       "minKotlin": "2.2.0",
