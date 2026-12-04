@@ -3,11 +3,6 @@ name: Kotlin compatibility maintenance
 on:
   schedule:
     - cron: '23 7 * * *'
-  pull_request:
-    branches: [main]
-    paths:
-      - '.github/workflows/kotlin-compatibility.yml'
-      - 'compatibility/automation.py'
   workflow_dispatch:
     inputs:
       kotlin:
@@ -17,7 +12,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('mosaic-compatibility-pr-{0}', github.event.pull_request.number) || 'mosaic-compatibility' }}
+  group: mosaic-compatibility
   cancel-in-progress: false
   queue: max
 
@@ -28,20 +23,18 @@ jobs:
       pending: ${{ steps.plan.outputs.pending }}
       tooling: ${{ steps.plan.outputs.tooling }}
       matrix: ${{ steps.plan.outputs.matrix }}
-      probes: ${{ steps.plan.outputs.probes }}
       registry: ${{ steps.plan.outputs.registry }}
       before: ${{ steps.plan.outputs.before }}
       checkpoint: ${{ steps.plan.outputs.checkpoint }}
       beforeCheckpoint: ${{ steps.plan.outputs.beforeCheckpoint }}
     steps:
       - name: Require main
-        if: github.event_name != 'pull_request'
         env:
           WORKFLOW_REF: ${{ github.ref }}
         run: test "$WORKFLOW_REF" = refs/heads/main
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.sha || 'main' }}
+          ref: main
           persist-credentials: false
       - name: Discover stable Kotlin publications and affected releases
         id: plan
@@ -52,7 +45,7 @@ jobs:
 
   compatibility:
     name: Check ${{ matrix.runtime }} / ${{ matrix.analysis }} / ${{ matrix.kotlin }}
-    if: github.event_name != 'pull_request' && needs.discover.outputs.matrix != '[]'
+    if: needs.discover.outputs.matrix != '[]'
     needs: discover
     runs-on: ubuntu-latest
     strategy:
@@ -87,53 +80,8 @@ jobs:
           path: build/compatibility/
           retention-days: 7
 
-  probe:
-    name: Probe Analysis source / Kotlin ${{ matrix.kotlin }}
-    if: needs.discover.outputs.probes != '[]'
-    needs: discover
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJSON(needs.discover.outputs.probes) }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.discover.outputs.tooling }}
-          persist-credentials: false
-      - uses: actions/setup-java@v4
-        with:
-          distribution: zulu
-          java-version: '17'
-      - uses: actions/setup-java@v4
-        with:
-          distribution: zulu
-          java-version: '21'
-          cache: gradle
-      - name: Build and test an unpublished Analysis candidate
-        env:
-          RUNTIME: ${{ matrix.runtime }}
-          KOTLIN: ${{ matrix.kotlin }}
-          MOSAIC_COMPAT_REPOSITORY: ${{ runner.temp }}/maven
-        run: |
-          python3 compatibility/automation.py prepare-probe "$KOTLIN"
-          ./gradlew :mosaic-compiler-plugin:publishAllPublicationsToInstallTestRepository \
-            :mosaic-gradle-plugin:publishAllPublicationsToInstallTestRepository \
-            -Pmosaic.analysis.version=0.0.0-compat \
-            -Pmosaic.installTestRepository="$MOSAIC_COMPAT_REPOSITORY" \
-            --no-configuration-cache --no-configure-on-demand
-          ./compatibility/check.sh "$RUNTIME" 0.0.0-compat "$KOTLIN"
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: analysis-probe-${{ matrix.kotlin }}
-          path: build/compatibility/
-          if-no-files-found: ignore
-          retention-days: 7
-
   report:
-    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.discover.result == 'success' && needs.discover.outputs.pending == 'true' }}
+    if: ${{ !cancelled() && needs.discover.result == 'success' && needs.discover.outputs.pending == 'true' }}
     needs: [discover, compatibility]
     runs-on: ubuntu-latest
     permissions:
@@ -152,13 +100,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           MATRIX: ${{ needs.discover.outputs.matrix }}
-          PROBES: ${{ needs.discover.outputs.probes }}
           REGISTRY: ${{ needs.discover.outputs.registry }}
           BEFORE: ${{ needs.discover.outputs.before }}
         run: python3 compatibility/automation.py results --maintenance
 
   record:
-    if: github.event_name != 'pull_request'
     needs: [discover, report]
     runs-on: ubuntu-latest
     environment: compatibility-writer

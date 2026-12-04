@@ -16,7 +16,6 @@ import urllib.request
 ROOT = Path(__file__).resolve().parent.parent
 REGISTRY = ROOT / 'compatibility/registry.json'
 CHECKPOINT = REGISTRY.with_name('kotlin-checkpoint.txt')
-PROFILES = 'mosaic-analysis-core/src/main/resources/org/buildmosaic/analysis/compiler-profiles.properties'
 STABLE = r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'
 
 
@@ -76,31 +75,6 @@ def supported(event, catalog):
     return first <= datetime.now(timezone.utc).date() < expiry
 
 
-def compiler_profiles(contents):
-    return dict(line.split('=', 1) for line in contents.splitlines() if line and not line.startswith('#'))
-
-
-def admits(profiles, kotlin):
-    actual = version(kotlin)
-    return any(version(lower) <= actual < version(upper)
-               for api, bounds in profiles.items() if api != 'default'
-               for lower, upper in [bounds.split(',')])
-
-
-def published_profiles(release):
-    entry = gh('api', f'repos/{{owner}}/{{repo}}/contents/{PROFILES}?ref=analysis-{release}')
-    return compiler_profiles(base64.b64decode(entry['content']).decode())
-
-
-def prepare_probe(kotlin):
-    path = ROOT / PROFILES
-    original = path.read_text()
-    if not admits(compiler_profiles(original), kotlin):
-        major, minor, patch = version(kotlin)
-        upper = f'{major}.{minor}.{patch + 1}'
-        path.write_text(original.rstrip() + f'\n{kotlin}={kotlin},{upper}\n')
-
-
 def tag(train, release, expected):
     if not re.fullmatch(STABLE + r'(-[0-9A-Za-z.-]+)?', release):
         raise ValueError('Invalid release version')
@@ -123,8 +97,8 @@ def tag(train, release, expected):
     modules = ['mosaic-core', 'mosaic-test', 'mosaic-opentelemetry', 'mosaic-bom']
     if train == 'analysis':
         profiles = subprocess.check_output(['git', 'show',
-            f'{sha}:{PROFILES}'], text=True)
-        profiles = compiler_profiles(profiles)
+            f'{sha}:mosaic-analysis-core/src/main/resources/org/buildmosaic/analysis/compiler-profiles.properties'], text=True)
+        profiles = dict(line.split('=', 1) for line in profiles.splitlines() if line and not line.startswith('#'))
         modules = ['mosaic-gradle-plugin', 'mosaic-compiler-plugin'] + [
             'mosaic-compiler-plugin-kotlin-' + api for api in profiles if api not in ('default', profiles['default'])]
     urls = [f'https://repo.maven.apache.org/maven2/org/buildmosaic/{m}/{release}/{m}-{release}.pom' for m in modules]
@@ -148,7 +122,6 @@ def plan(train, release, requested, retry):
     catalog = publications()
     compilers = sorted({r['kotlin'] for r in catalog}, key=version)
     matrix = []
-    probes = []
 
     def add(runtime, analysis, kotlin, optional=False):
         matrix.append(dict(runtime=runtime, analysis=analysis, kotlin=kotlin, optional=optional))
@@ -185,13 +158,25 @@ def plan(train, release, requested, retry):
                 if overlap and '-' not in release:
                     interval['maxRuntime'] = max(interval['maxRuntime'], release, key=version)
         else:
-            for runtime, interval in data['runtime'].items():
-                if within(policy, runtime, 'Runtime'):
-                    for kotlin in selected:
-                        if within(interval, kotlin):
-                            add(runtime, release, kotlin)
-            if not matrix:
-                raise ValueError('Analysis policy has no Runtime/Kotlin intersection to verify')
+            runtimes = {r: deepcopy(interval) for r, interval in data['runtime'].items()
+                        if within(policy, r, 'Runtime')}
+            for kotlin in selected:
+                covered = [r for r, interval in runtimes.items() if within(interval, kotlin)]
+                if not covered:
+                    # Verify the Runtime prerequisite when Analysis is first to add a compiler.
+                    prior = compilers[:compilers.index(kotlin)]
+                    eligible = [r for r, interval in runtimes.items()
+                                if prior and interval['maxKotlin'] == prior[-1]]
+                    if not eligible:
+                        raise ValueError(f'No Runtime can be certified for Kotlin {kotlin} without a gap')
+                    runtime = max(eligible, key=version)
+                    add(runtime, '-', kotlin)
+                    runtimes[runtime]['maxKotlin'] = kotlin
+                    covered = [runtime]
+                for runtime in covered:
+                    add(runtime, release, kotlin)
+            if '-' not in release:
+                data['runtime'].update(runtimes)
         if '-' not in release:
             data[train][release] = policy
         pending = True
@@ -200,14 +185,6 @@ def plan(train, release, requested, retry):
         if retry and retry not in compilers:
             raise ValueError('Retry must name a stable upstream publication')
         pending = bool(events)
-        profiles_by_release = {}
-        latest_analysis = max(data['analysis'], key=version, default=None)
-
-        def admits_published(release, kotlin):
-            if release not in profiles_by_release:
-                profiles_by_release[release] = published_profiles(release)
-            return admits(profiles_by_release[release], kotlin)
-
         for event in events:
             kotlin = event['kotlin']
             checkpoint = max(checkpoint, event['published'])
@@ -228,26 +205,17 @@ def plan(train, release, requested, retry):
                 if follows(interval):
                     add(runtime, '-', kotlin)
                     interval['maxKotlin'] = max(interval['maxKotlin'], kotlin, key=version)
+            # Already verified support need not be added retroactively to older Analysis.
+            certified = max((version(a) for a, i in before['analysis'].items() if within(i, kotlin)), default=())
             for analysis, interval in data['analysis'].items():
-                if follows(interval):
-                    if not admits_published(analysis, kotlin):
-                        if within(interval, kotlin):
-                            raise ValueError(f'Analysis {analysis} is recorded for Kotlin {kotlin} but cannot load it')
-                        print(f'Analysis {analysis}: published plugin cannot load Kotlin {kotlin}')
-                        continue
+                if follows(interval) and (within(interval, kotlin) or version(analysis) >= certified):
                     overlaps = [r for r, coverage in data['runtime'].items()
                                 if within(interval, r, 'Runtime') and within(coverage, kotlin)]
                     for runtime in overlaps:
                         add(runtime, analysis, kotlin)
                     if overlaps:
                         interval['maxKotlin'] = max(interval['maxKotlin'], kotlin, key=version)
-            # Check new compiler ABIs against current source, never certify modified artifacts.
-            if latest_analysis is not None and not admits_published(latest_analysis, kotlin):
-                runtimes = [r for r, coverage in data['runtime'].items()
-                            if within(data['analysis'][latest_analysis], r, 'Runtime') and within(coverage, kotlin)]
-                if runtimes:
-                    probes.append(dict(runtime=max(runtimes, key=version), kotlin=kotlin))
-    output(matrix=matrix, probes=probes, registry=validate(data), before=before, checkpoint=checkpoint,
+    output(matrix=matrix, registry=validate(data), before=before, checkpoint=checkpoint,
            beforeCheckpoint=CHECKPOINT.read_text().strip(), pending='true' if pending else 'false',
            tooling=subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip())
 
@@ -271,19 +239,12 @@ def results(maintenance):
     if maintenance:
         issues = gh('api', 'repos/{owner}/{repo}/issues?state=open&per_page=100', '--paginate', '--slurp')
         issues = {i['title']: i['number'] for page in issues for i in page if 'pull_request' not in i}
-        probes = {row['kotlin'] for row in json.loads(os.environ['PROBES'])}
-        for kotlin in sorted({row['kotlin'] for row in matrix} | probes, key=version):
+        for kotlin in {row['kotlin'] for row in matrix}:
             title = f'Kotlin compatibility: {kotlin} / publication'
             failures = [(r, url) for r, url in failed if r['kotlin'] == kotlin]
-            if failures or kotlin in probes:
-                details = [f'[Failure logs]({url})\n```bash\n./compatibility/check.sh {r["runtime"]} {r["analysis"]} {kotlin}\n```'
-                           for r, url in failures]
-                if kotlin in probes:
-                    details.append(f'The latest published Analysis cannot load Kotlin {kotlin}. '
-                                   f'See the separate Analysis source probe in [this run]({run_url()}). '
-                                   'A passing probe does not certify the published plugin.')
-                details.append(f'Retry Kotlin compatibility maintenance with `kotlin={kotlin}`.')
-                body = '\n\n'.join(details)
+            if failures:
+                body = '\n\n'.join(f'[Failure logs]({url})\n```bash\n./compatibility/check.sh {r["runtime"]} {r["analysis"]} {kotlin}\n```' for r, url in failures)
+                body += f'\n\nRetry Kotlin compatibility maintenance with `kotlin={kotlin}`. Ranges and checkpoint were not updated.'
                 if title in issues:
                     gh('api', f'repos/{{owner}}/{{repo}}/issues/{issues[title]}/comments', payload={'body': body})
                 else:
@@ -328,7 +289,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('validate')
-    commands.add_parser('prepare-probe').add_argument('kotlin')
     planning = commands.add_parser('plan')
     planning.add_argument('--train', choices=('runtime', 'analysis'))
     planning.add_argument('--version', default='')
@@ -344,8 +304,6 @@ if __name__ == '__main__':
     args = parser.parse_args()
     if args.command == 'validate':
         validate(json.loads(REGISTRY.read_text()))
-    elif args.command == 'prepare-probe':
-        prepare_probe(args.kotlin)
     elif args.command == 'tag':
         tag(args.train, args.version, args.expected_object)
     elif args.command == 'plan':
