@@ -14,9 +14,33 @@ export const declaration = (name) =>
     .find((source) => source.startsWith(`val ${name} by `))
     .trim();
 
-A product-page endpoint needs product details, a price, availability, reviews, and recommendations. Those values come
-from several services, and more than one branch needs the same customer. Mosaic lets each part of the response ask for
-its own dependencies while sharing repeated work within the request.
+For a Kotlin REST endpoint, start with [plain coroutines](#compare-with-plain-coroutines) when one function can start
+the calls and pass the results to each consumer. Choose Mosaic when independently written parts of the response need the
+same data and you want them to share one lookup without passing a `Deferred` between them.
+
+On this product page, pricing needs the customer's membership status. Delivery and recommendations need their postal
+code. All three ask for the same customer, so **one request makes one customer lookup**. Reviews can load while that
+lookup runs.
+
+## Choose where to coordinate the calls
+
+- **A few independent calls.** Use `async` in a coroutine scope, or
+  [Arrow's parallel operators](https://arrow-kt.io/learn/coroutines/) if you already use Arrow and want to combine a
+  fixed set of results.
+- **Overlapping dependencies.** Give each response section a Tile. Within one Mosaic, the same Tile instance
+  [shares work in progress and the completed result](/concepts/shared-work/). For overlapping lists of IDs, use
+  [a MultiTile](/concepts/batching/).
+- **Work that must survive a restart.** Use a durable workflow engine such as
+  [Temporal](https://docs.temporal.io/evaluate/understanding-temporal). Mosaic keeps results in memory for the lifetime
+  of the request.
+
+Mosaic runs in your JVM. The [Apache 2.0 license](https://github.com/BuildMosaic/Mosaic/blob/main/LICENSE) allows
+commercial use with no per-developer or per-request fee. Budget for compute. In the
+[Ktor aggregate benchmark](/reference/performance/#application-cpu-per-request) with simulated services at 800 requests
+per second, Mosaic added 114.9 µs of CPU time per request over optimized Kotlin in the paired comparison. Both
+implementations had a median HTTP latency of about 21.12 ms.
+
+## Try the product page
 
 [Run the product-page example](https://github.com/BuildMosaic/Mosaic/tree/main/examples/ktor-example) with Ktor and
 in-memory data. You don't need any external accounts. In an application, service methods can call your existing backend

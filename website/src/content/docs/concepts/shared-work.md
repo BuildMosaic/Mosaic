@@ -3,7 +3,21 @@ title: 'Request-scoped caching and shared work in Kotlin'
 description: 'Reuse in-flight work and completed results within one Mosaic request, with stable Tile identity and keyed MultiTile caching.'
 ---
 
-Reuse belongs to one Mosaic instance. Calls using the same Tile instance share its in-flight work and completed result. Create a Mosaic per request to keep that reuse scoped to the request.
+To fetch a customer once across several Kotlin response fields, create one Mosaic per HTTP request and reuse the same `CustomerTile` instance. Fields that ask while the lookup runs share the work. Fields that ask later get the saved result, even if the lookup failed.
+
+## When is in-flight deduplication enough?
+
+If you only need to prevent simultaneous calls for the same key, a [singleflight](https://pkg.go.dev/golang.org/x/sync/singleflight) approach can drop the entry when the call finishes. A later caller may then start another lookup.
+
+For a product page, suppose pricing starts the lookup, delivery asks while it runs, and recommendations ask after it finishes.
+
+| Approach                                                                                      | Customer lookups | Who coordinates reuse?                                        |
+| --------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------- |
+| In-flight deduplication only                                                                  | 2                | The first two callers overlap. The third starts a new lookup. |
+| [One shared Kotlin `Deferred`](/guides/kotlin-api-aggregation/#compare-with-plain-coroutines) | 1                | The caller passes the same handle to all three consumers.     |
+| One Mosaic and one `CustomerTile`                                                             | 1                | Each consumer composes the Tile independently.                |
+
+Keep the shared `Deferred` when all three consumers are easy to wire together. Use a Tile when consumers live in separate branches and each needs to declare its own dependencies. A new `withMosaic` block starts fresh, even for the same customer ID.
 
 ## Share a Mosaic at the request boundary
 
